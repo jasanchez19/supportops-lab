@@ -1,0 +1,157 @@
+[
+  {
+    "id": "SUP-101",
+    "title": "Suspicious sign-in page opened from a message",
+    "description": "A staff member opened a sign-in link from an unexpected message and entered credentials before noticing the sender name was unfamiliar.",
+    "requester_id": "synthetic-user-101",
+    "channel": "portal",
+    "created_at": "2026-08-19T08:00:00Z",
+    "status": "in_progress",
+    "category": "security",
+    "impact": "single_user",
+    "urgency": "high",
+    "security_flags": ["suspected_phishing", "compromised_account"],
+    "symptoms": ["unexpected sign-in link", "credentials entered", "unfamiliar sender"],
+    "events": [
+      { "at": "2026-08-19T08:08:00Z", "kind": "first_response", "actor": "service-desk-01", "note": "Verified the reporter through the approved identity workflow and asked them to stop using the affected session." },
+      { "at": "2026-08-19T08:14:00Z", "kind": "triaged", "actor": "service-desk-01", "note": "Preserved the message and routed the case to Security Operations as a possible account compromise." },
+      { "at": "2026-08-19T08:19:00Z", "kind": "escalated", "actor": "service-desk-01", "note": "Triggered account containment and session-revocation review; no destructive mailbox action was taken." }
+    ],
+    "expected_triage": { "priority": "P1", "queue": "Security Operations" }
+  },
+  {
+    "id": "SUP-102",
+    "title": "Design team loses access to office wireless",
+    "description": "Six workstations can join the wireless network but internal names do not resolve. Wired stations remain healthy.",
+    "requester_id": "synthetic-user-102",
+    "channel": "chat",
+    "created_at": "2026-08-19T09:00:00Z",
+    "status": "resolved",
+    "category": "network",
+    "impact": "team",
+    "urgency": "high",
+    "security_flags": [],
+    "symptoms": ["wireless connected", "DNS does not resolve", "wired connection works"],
+    "events": [
+      { "at": "2026-08-19T09:35:00Z", "kind": "first_response", "actor": "service-desk-02", "note": "Confirmed the affected scope and compared wireless and wired behavior before changing a client setting." },
+      { "at": "2026-08-19T09:47:00Z", "kind": "triaged", "actor": "service-desk-02", "note": "Isolated the failure to DNS responses on the wireless segment and assigned Network Operations." },
+      { "at": "2026-08-19T11:20:00Z", "kind": "resolved", "actor": "network-queue-01", "note": "Corrected the synthetic resolver policy, renewed one client lease, and verified internal and public name resolution." }
+    ],
+    "expected_triage": { "priority": "P2", "queue": "Network Operations" }
+  },
+  {
+    "id": "SUP-103",
+    "title": "Laptop reports critically low disk space",
+    "description": "A laptop has less than two gigabytes free and the user cannot save a presentation. No backup status has been confirmed.",
+    "requester_id": "synthetic-user-103",
+    "channel": "portal",
+    "created_at": "2026-08-19T07:30:00Z",
+    "status": "waiting",
+    "category": "endpoint",
+    "impact": "single_user",
+    "urgency": "normal",
+    "security_flags": [],
+    "symptoms": ["low disk space", "cannot save file", "backup not confirmed"],
+    "events": [
+      { "at": "2026-08-19T12:10:00Z", "kind": "first_response", "actor": "service-desk-03", "note": "Collected disk-health and storage-usage evidence; did not delete user files or clear unknown folders." },
+      { "at": "2026-08-19T12:28:00Z", "kind": "waiting", "actor": "service-desk-03", "note": "Paused cleanup until backup status and a recovery-safe deletion scope are confirmed." }
+    ],
+    "expected_triage": { "priority": "P3", "queue": "Endpoint Support" }
+  },
+  {
+    "id": "SUP-104",
+    "title": "Account locked after repeated password attempts",
+    "description": "A staff member cannot sign in after several mistyped passwords. They report no unexpected prompts or unfamiliar sign-in notices.",
+    "requester_id": "synthetic-user-104",
+    "channel": "phone",
+    "created_at": "2026-08-19T14:30:00Z",
+    "status": "resolved",
+    "category": "identity_access",
+    "impact": "single_user",
+    "urgency": "high",
+    "security_flags": [],
+    "symptoms": ["account locked", "password attempts", "cannot sign in"],
+    "events": [
+      { "at": "2026-08-19T14:50:00Z", "kind": "first_response", "actor": "service-desk-01", "note": "Verified identity through the approved process before discussing account state." },
+      { "at": "2026-08-19T15:05:00Z", "kind": "resolved", "actor": "service-desk-01", "note": "Cleared the lockout, required a password reset, and confirmed successful sign-in with multifactor authentication." }
+    ],
+    "expected_triage": { "priority": "P2", "queue": "Identity & Access" }
+  },
+  {
+    "id": "SUP-105",
+    "title": "Finance group cannot edit a shared workspace",
+    "description": "Members of one group can open a shared workspace but receive an access denied message when they try to edit documents needed today.",
+    "requester_id": "synthetic-user-105",
+    "channel": "portal",
+    "created_at": "2026-08-19T06:00:00Z",
+    "status": "waiting",
+    "category": "collaboration",
+    "impact": "team",
+    "urgency": "normal",
+    "security_flags": [],
+    "symptoms": ["shared workspace", "access denied", "cannot edit"],
+    "events": [
+      { "at": "2026-08-19T08:30:00Z", "kind": "first_response", "actor": "service-desk-02", "note": "Confirmed that read access works and captured the affected group and workspace without collecting document contents." },
+      { "at": "2026-08-19T09:05:00Z", "kind": "waiting", "actor": "service-desk-02", "note": "Requested owner approval before restoring the group's edit role." }
+    ],
+    "expected_triage": { "priority": "P2", "queue": "Workplace Applications" }
+  },
+  {
+    "id": "SUP-106",
+    "title": "Customer portal returns HTTP 502 for all users",
+    "description": "The public portal returns a 502 response from multiple networks. The status page has not yet posted an incident.",
+    "requester_id": "synthetic-user-106",
+    "channel": "monitor",
+    "created_at": "2026-08-19T15:20:00Z",
+    "status": "in_progress",
+    "category": "application",
+    "impact": "organization",
+    "urgency": "high",
+    "security_flags": [],
+    "symptoms": ["HTTP 502", "multiple networks", "portal unavailable"],
+    "events": [
+      { "at": "2026-08-19T15:27:00Z", "kind": "first_response", "actor": "service-desk-03", "note": "Verified the error from a separate network and recorded the response path without repeatedly refreshing the service." },
+      { "at": "2026-08-19T15:34:00Z", "kind": "escalated", "actor": "service-desk-03", "note": "Proxy health was normal but the synthetic upstream health check failed, so the case moved to Application Support." }
+    ],
+    "expected_triage": { "priority": "P1", "queue": "Application Support" }
+  },
+  {
+    "id": "SUP-107",
+    "title": "External display not detected through a dock",
+    "description": "A laptop charges through its dock but does not detect an external display. The display works when connected to another workstation.",
+    "requester_id": "synthetic-user-107",
+    "channel": "portal",
+    "created_at": "2026-08-18T12:00:00Z",
+    "status": "resolved",
+    "category": "endpoint",
+    "impact": "single_user",
+    "urgency": "low",
+    "security_flags": [],
+    "symptoms": ["dock charges laptop", "display not detected", "display works elsewhere"],
+    "events": [
+      { "at": "2026-08-18T15:00:00Z", "kind": "first_response", "actor": "service-desk-02", "note": "Confirmed the display and cable work on another device before changing dock firmware." },
+      { "at": "2026-08-18T19:30:00Z", "kind": "resolved", "actor": "endpoint-queue-01", "note": "Applied the approved dock firmware update and verified charging, display detection, and wake behavior." }
+    ],
+    "expected_triage": { "priority": "P4", "queue": "Endpoint Support" }
+  },
+  {
+    "id": "SUP-108",
+    "title": "Unfamiliar successful sign-in notification",
+    "description": "A staff member received a successful sign-in notice for a device they do not recognize. They still have access to the account.",
+    "requester_id": "synthetic-user-108",
+    "channel": "phone",
+    "created_at": "2026-08-19T15:10:00Z",
+    "status": "in_progress",
+    "category": "security",
+    "impact": "single_user",
+    "urgency": "normal",
+    "security_flags": ["suspicious_login"],
+    "symptoms": ["unfamiliar sign-in", "successful login notice", "unknown device"],
+    "events": [
+      { "at": "2026-08-19T15:40:00Z", "kind": "first_response", "actor": "service-desk-01", "note": "Verified the reporter and began the suspicious-login containment checklist." },
+      { "at": "2026-08-19T15:48:00Z", "kind": "escalated", "actor": "service-desk-01", "note": "Routed the evidence to Security Operations for session review and containment." }
+    ],
+    "expected_triage": { "priority": "P2", "queue": "Security Operations" }
+  }
+]
+

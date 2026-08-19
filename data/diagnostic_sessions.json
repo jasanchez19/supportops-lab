@@ -1,0 +1,71 @@
+[
+  {
+    "id": "DS-001",
+    "ticket_id": "SUP-101",
+    "playbook_id": "PB-SEC-PHISH",
+    "started_at": "2026-08-19T08:09:00Z",
+    "observations": {
+      "reporter_identity_verified": true,
+      "message_preserved": true,
+      "link_opened": true,
+      "credentials_entered": true
+    }
+  },
+  {
+    "id": "DS-002",
+    "ticket_id": "SUP-102",
+    "playbook_id": "PB-NET-WIFI",
+    "started_at": "2026-08-19T09:38:00Z",
+    "observations": {
+      "link_up": true,
+      "valid_address": true,
+      "gateway_reachable": true,
+      "dns_resolves": false,
+      "public_ip_reachable": true
+    }
+  },
+  {
+    "id": "DS-003",
+    "ticket_id": "SUP-103",
+    "playbook_id": "PB-END-DISK",
+    "started_at": "2026-08-19T12:12:00Z",
+    "observations": {
+      "disk_health_ok": true
+    }
+  },
+  {
+    "id": "DS-004",
+    "ticket_id": "SUP-104",
+    "playbook_id": "PB-ID-LOCKOUT",
+    "started_at": "2026-08-19T14:51:00Z",
+    "observations": {
+      "identity_verified": true,
+      "compromise_indicators_present": false,
+      "signin_and_mfa_verified": true
+    }
+  },
+  {
+    "id": "DS-005",
+    "ticket_id": "SUP-106",
+    "playbook_id": "PB-APP-502",
+    "started_at": "2026-08-19T15:28:00Z",
+    "observations": {
+      "client_path_healthy": true,
+      "proxy_reachable": true,
+      "upstream_healthy": false
+    }
+  },
+  {
+    "id": "DS-006",
+    "ticket_id": "SUP-107",
+    "playbook_id": "PB-END-DOCK",
+    "started_at": "2026-08-18T15:10:00Z",
+    "observations": {
+      "display_path_healthy": true,
+      "dock_supported": true,
+      "firmware_update_approved": true,
+      "post_change_verified": true
+    }
+  }
+]
+

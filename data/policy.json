@@ -1,0 +1,45 @@
+{
+  "reporting_as_of": "2026-08-19T16:00:00Z",
+  "priority_matrix": {
+    "single_user": {
+      "low": "P4",
+      "normal": "P3",
+      "high": "P2",
+      "critical": "P1"
+    },
+    "team": {
+      "low": "P3",
+      "normal": "P2",
+      "high": "P2",
+      "critical": "P1"
+    },
+    "organization": {
+      "low": "P2",
+      "normal": "P2",
+      "high": "P1",
+      "critical": "P1"
+    }
+  },
+  "security_priority_overrides": {
+    "compromised_account": "P1",
+    "suspected_phishing": "P1",
+    "malware_signal": "P1",
+    "data_exposure": "P1",
+    "suspicious_login": "P2"
+  },
+  "sla_hours": {
+    "P1": { "response": 0.25, "resolution": 4 },
+    "P2": { "response": 1, "resolution": 8 },
+    "P3": { "response": 4, "resolution": 24 },
+    "P4": { "response": 8, "resolution": 72 }
+  },
+  "queue_rules": [
+    { "category": "application", "queue": "Application Support" },
+    { "category": "collaboration", "queue": "Workplace Applications" },
+    { "category": "endpoint", "queue": "Endpoint Support" },
+    { "category": "identity_access", "queue": "Identity & Access" },
+    { "category": "network", "queue": "Network Operations" },
+    { "category": "security", "queue": "Security Operations" }
+  ]
+}
+

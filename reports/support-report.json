@@ -1,0 +1,881 @@
+{
+  "metadata": {
+    "schema_version": "1.0",
+    "generated_as_of": "2026-08-19T16:00:00Z",
+    "data_classification": "synthetic",
+    "sla_clock": "elapsed clock hours"
+  },
+  "summary": {
+    "ticket_count": 8,
+    "open_ticket_count": 5,
+    "resolved_ticket_count": 3,
+    "triage_accuracy_percent": 100.0,
+    "response_sla_breaches": 2,
+    "resolution_sla_breaches": 2,
+    "tickets_at_risk": 0,
+    "mean_resolution_hours": 3.47,
+    "diagnostic_escalations": 2,
+    "priority_distribution": {
+      "P1": 2,
+      "P2": 4,
+      "P3": 1,
+      "P4": 1
+    },
+    "queue_distribution": {
+      "Application Support": 1,
+      "Endpoint Support": 2,
+      "Identity & Access": 1,
+      "Network Operations": 1,
+      "Security Operations": 2,
+      "Workplace Applications": 1
+    },
+    "status_distribution": {
+      "in_progress": 3,
+      "resolved": 3,
+      "waiting": 2
+    }
+  },
+  "tickets": [
+    {
+      "id": "SUP-101",
+      "title": "Suspicious sign-in page opened from a message",
+      "status": "in_progress",
+      "category": "security",
+      "requester_id": "synthetic-user-101",
+      "channel": "portal",
+      "created_at": "2026-08-19T08:00:00Z",
+      "impact": "single_user",
+      "urgency": "high",
+      "security_flags": [
+        "suspected_phishing",
+        "compromised_account"
+      ],
+      "symptoms": [
+        "unexpected sign-in link",
+        "credentials entered",
+        "unfamiliar sender"
+      ],
+      "priority": "P1",
+      "queue": "Security Operations",
+      "triage_reasons": [
+        "Matrix result: single_user impact + high urgency = P2.",
+        "Security flag suspected_phishing requires P1; priority changed from P2 to P1.",
+        "Security flag compromised_account requires P1; priority changed from P1 to P1.",
+        "Category security routes to Security Operations.",
+        "Matched 1 knowledge article(s) using visible ticket terms."
+      ],
+      "knowledge_matches": [
+        {
+          "article_id": "KB-SEC-001",
+          "title": "Suspected phishing containment",
+          "score": 5,
+          "matched_terms": [
+            "unexpected sign-in link",
+            "credentials entered",
+            "unfamiliar sender"
+          ]
+        }
+      ],
+      "matches_expected_triage": true,
+      "sla": {
+        "response": {
+          "state": "met",
+          "target_hours": 0.25,
+          "elapsed_hours": 0.13,
+          "utilization_percent": 53.3,
+          "deadline": "2026-08-19T08:15:00Z",
+          "completed_at": "2026-08-19T08:08:00Z"
+        },
+        "resolution": {
+          "state": "breached",
+          "target_hours": 4.0,
+          "elapsed_hours": 8.0,
+          "utilization_percent": 200.0,
+          "deadline": "2026-08-19T12:00:00Z",
+          "completed_at": null
+        }
+      },
+      "timeline": [
+        {
+          "at": "2026-08-19T08:08:00Z",
+          "kind": "first_response",
+          "actor": "service-desk-01",
+          "note": "Verified the reporter through the approved identity workflow and asked them to stop using the affected session."
+        },
+        {
+          "at": "2026-08-19T08:14:00Z",
+          "kind": "triaged",
+          "actor": "service-desk-01",
+          "note": "Preserved the message and routed the case to Security Operations as a possible account compromise."
+        },
+        {
+          "at": "2026-08-19T08:19:00Z",
+          "kind": "escalated",
+          "actor": "service-desk-01",
+          "note": "Triggered account containment and session-revocation review; no destructive mailbox action was taken."
+        }
+      ]
+    },
+    {
+      "id": "SUP-102",
+      "title": "Design team loses access to office wireless",
+      "status": "resolved",
+      "category": "network",
+      "requester_id": "synthetic-user-102",
+      "channel": "chat",
+      "created_at": "2026-08-19T09:00:00Z",
+      "impact": "team",
+      "urgency": "high",
+      "security_flags": [],
+      "symptoms": [
+        "wireless connected",
+        "DNS does not resolve",
+        "wired connection works"
+      ],
+      "priority": "P2",
+      "queue": "Network Operations",
+      "triage_reasons": [
+        "Matrix result: team impact + high urgency = P2.",
+        "Category network routes to Network Operations.",
+        "Matched 1 knowledge article(s) using visible ticket terms."
+      ],
+      "knowledge_matches": [
+        {
+          "article_id": "KB-NET-001",
+          "title": "Wireless DNS fault isolation",
+          "score": 5,
+          "matched_terms": [
+            "wireless",
+            "dns does not resolve",
+            "wired connection works"
+          ]
+        }
+      ],
+      "matches_expected_triage": true,
+      "sla": {
+        "response": {
+          "state": "met",
+          "target_hours": 1.0,
+          "elapsed_hours": 0.58,
+          "utilization_percent": 58.3,
+          "deadline": "2026-08-19T10:00:00Z",
+          "completed_at": "2026-08-19T09:35:00Z"
+        },
+        "resolution": {
+          "state": "met",
+          "target_hours": 8.0,
+          "elapsed_hours": 2.33,
+          "utilization_percent": 29.2,
+          "deadline": "2026-08-19T17:00:00Z",
+          "completed_at": "2026-08-19T11:20:00Z"
+        }
+      },
+      "timeline": [
+        {
+          "at": "2026-08-19T09:35:00Z",
+          "kind": "first_response",
+          "actor": "service-desk-02",
+          "note": "Confirmed the affected scope and compared wireless and wired behavior before changing a client setting."
+        },
+        {
+          "at": "2026-08-19T09:47:00Z",
+          "kind": "triaged",
+          "actor": "service-desk-02",
+          "note": "Isolated the failure to DNS responses on the wireless segment and assigned Network Operations."
+        },
+        {
+          "at": "2026-08-19T11:20:00Z",
+          "kind": "resolved",
+          "actor": "network-queue-01",
+          "note": "Corrected the synthetic resolver policy, renewed one client lease, and verified internal and public name resolution."
+        }
+      ]
+    },
+    {
+      "id": "SUP-103",
+      "title": "Laptop reports critically low disk space",
+      "status": "waiting",
+      "category": "endpoint",
+      "requester_id": "synthetic-user-103",
+      "channel": "portal",
+      "created_at": "2026-08-19T07:30:00Z",
+      "impact": "single_user",
+      "urgency": "normal",
+      "security_flags": [],
+      "symptoms": [
+        "low disk space",
+        "cannot save file",
+        "backup not confirmed"
+      ],
+      "priority": "P3",
+      "queue": "Endpoint Support",
+      "triage_reasons": [
+        "Matrix result: single_user impact + normal urgency = P3.",
+        "Category endpoint routes to Endpoint Support.",
+        "Matched 1 knowledge article(s) using visible ticket terms."
+      ],
+      "knowledge_matches": [
+        {
+          "article_id": "KB-END-001",
+          "title": "Recovery-safe disk pressure response",
+          "score": 5,
+          "matched_terms": [
+            "low disk space",
+            "cannot save file",
+            "backup not confirmed"
+          ]
+        }
+      ],
+      "matches_expected_triage": true,
+      "sla": {
+        "response": {
+          "state": "breached",
+          "target_hours": 4.0,
+          "elapsed_hours": 4.67,
+          "utilization_percent": 116.7,
+          "deadline": "2026-08-19T11:30:00Z",
+          "completed_at": "2026-08-19T12:10:00Z"
+        },
+        "resolution": {
+          "state": "within_target",
+          "target_hours": 24.0,
+          "elapsed_hours": 8.5,
+          "utilization_percent": 35.4,
+          "deadline": "2026-08-20T07:30:00Z",
+          "completed_at": null
+        }
+      },
+      "timeline": [
+        {
+          "at": "2026-08-19T12:10:00Z",
+          "kind": "first_response",
+          "actor": "service-desk-03",
+          "note": "Collected disk-health and storage-usage evidence; did not delete user files or clear unknown folders."
+        },
+        {
+          "at": "2026-08-19T12:28:00Z",
+          "kind": "waiting",
+          "actor": "service-desk-03",
+          "note": "Paused cleanup until backup status and a recovery-safe deletion scope are confirmed."
+        }
+      ]
+    },
+    {
+      "id": "SUP-104",
+      "title": "Account locked after repeated password attempts",
+      "status": "resolved",
+      "category": "identity_access",
+      "requester_id": "synthetic-user-104",
+      "channel": "phone",
+      "created_at": "2026-08-19T14:30:00Z",
+      "impact": "single_user",
+      "urgency": "high",
+      "security_flags": [],
+      "symptoms": [
+        "account locked",
+        "password attempts",
+        "cannot sign in"
+      ],
+      "priority": "P2",
+      "queue": "Identity & Access",
+      "triage_reasons": [
+        "Matrix result: single_user impact + high urgency = P2.",
+        "Category identity_access routes to Identity & Access.",
+        "Matched 2 knowledge article(s) using visible ticket terms."
+      ],
+      "knowledge_matches": [
+        {
+          "article_id": "KB-ID-001",
+          "title": "Verified account-lockout recovery",
+          "score": 5,
+          "matched_terms": [
+            "account locked",
+            "password attempts",
+            "cannot sign in"
+          ]
+        },
+        {
+          "article_id": "KB-SEC-001",
+          "title": "Suspected phishing containment",
+          "score": 1,
+          "matched_terms": [
+            "unfamiliar sign-in"
+          ]
+        }
+      ],
+      "matches_expected_triage": true,
+      "sla": {
+        "response": {
+          "state": "met",
+          "target_hours": 1.0,
+          "elapsed_hours": 0.33,
+          "utilization_percent": 33.3,
+          "deadline": "2026-08-19T15:30:00Z",
+          "completed_at": "2026-08-19T14:50:00Z"
+        },
+        "resolution": {
+          "state": "met",
+          "target_hours": 8.0,
+          "elapsed_hours": 0.58,
+          "utilization_percent": 7.3,
+          "deadline": "2026-08-19T22:30:00Z",
+          "completed_at": "2026-08-19T15:05:00Z"
+        }
+      },
+      "timeline": [
+        {
+          "at": "2026-08-19T14:50:00Z",
+          "kind": "first_response",
+          "actor": "service-desk-01",
+          "note": "Verified identity through the approved process before discussing account state."
+        },
+        {
+          "at": "2026-08-19T15:05:00Z",
+          "kind": "resolved",
+          "actor": "service-desk-01",
+          "note": "Cleared the lockout, required a password reset, and confirmed successful sign-in with multifactor authentication."
+        }
+      ]
+    },
+    {
+      "id": "SUP-105",
+      "title": "Finance group cannot edit a shared workspace",
+      "status": "waiting",
+      "category": "collaboration",
+      "requester_id": "synthetic-user-105",
+      "channel": "portal",
+      "created_at": "2026-08-19T06:00:00Z",
+      "impact": "team",
+      "urgency": "normal",
+      "security_flags": [],
+      "symptoms": [
+        "shared workspace",
+        "access denied",
+        "cannot edit"
+      ],
+      "priority": "P2",
+      "queue": "Workplace Applications",
+      "triage_reasons": [
+        "Matrix result: team impact + normal urgency = P2.",
+        "Category collaboration routes to Workplace Applications.",
+        "Matched 1 knowledge article(s) using visible ticket terms."
+      ],
+      "knowledge_matches": [
+        {
+          "article_id": "KB-COL-001",
+          "title": "Shared workspace permission recovery",
+          "score": 5,
+          "matched_terms": [
+            "shared workspace",
+            "access denied",
+            "cannot edit"
+          ]
+        }
+      ],
+      "matches_expected_triage": true,
+      "sla": {
+        "response": {
+          "state": "breached",
+          "target_hours": 1.0,
+          "elapsed_hours": 2.5,
+          "utilization_percent": 250.0,
+          "deadline": "2026-08-19T07:00:00Z",
+          "completed_at": "2026-08-19T08:30:00Z"
+        },
+        "resolution": {
+          "state": "breached",
+          "target_hours": 8.0,
+          "elapsed_hours": 10.0,
+          "utilization_percent": 125.0,
+          "deadline": "2026-08-19T14:00:00Z",
+          "completed_at": null
+        }
+      },
+      "timeline": [
+        {
+          "at": "2026-08-19T08:30:00Z",
+          "kind": "first_response",
+          "actor": "service-desk-02",
+          "note": "Confirmed that read access works and captured the affected group and workspace without collecting document contents."
+        },
+        {
+          "at": "2026-08-19T09:05:00Z",
+          "kind": "waiting",
+          "actor": "service-desk-02",
+          "note": "Requested owner approval before restoring the group's edit role."
+        }
+      ]
+    },
+    {
+      "id": "SUP-106",
+      "title": "Customer portal returns HTTP 502 for all users",
+      "status": "in_progress",
+      "category": "application",
+      "requester_id": "synthetic-user-106",
+      "channel": "monitor",
+      "created_at": "2026-08-19T15:20:00Z",
+      "impact": "organization",
+      "urgency": "high",
+      "security_flags": [],
+      "symptoms": [
+        "HTTP 502",
+        "multiple networks",
+        "portal unavailable"
+      ],
+      "priority": "P1",
+      "queue": "Application Support",
+      "triage_reasons": [
+        "Matrix result: organization impact + high urgency = P1.",
+        "Category application routes to Application Support.",
+        "Matched 1 knowledge article(s) using visible ticket terms."
+      ],
+      "knowledge_matches": [
+        {
+          "article_id": "KB-APP-001",
+          "title": "Bounded HTTP 502 isolation",
+          "score": 5,
+          "matched_terms": [
+            "http 502",
+            "502 response",
+            "portal unavailable"
+          ]
+        }
+      ],
+      "matches_expected_triage": true,
+      "sla": {
+        "response": {
+          "state": "met",
+          "target_hours": 0.25,
+          "elapsed_hours": 0.12,
+          "utilization_percent": 46.7,
+          "deadline": "2026-08-19T15:35:00Z",
+          "completed_at": "2026-08-19T15:27:00Z"
+        },
+        "resolution": {
+          "state": "within_target",
+          "target_hours": 4.0,
+          "elapsed_hours": 0.67,
+          "utilization_percent": 16.7,
+          "deadline": "2026-08-19T19:20:00Z",
+          "completed_at": null
+        }
+      },
+      "timeline": [
+        {
+          "at": "2026-08-19T15:27:00Z",
+          "kind": "first_response",
+          "actor": "service-desk-03",
+          "note": "Verified the error from a separate network and recorded the response path without repeatedly refreshing the service."
+        },
+        {
+          "at": "2026-08-19T15:34:00Z",
+          "kind": "escalated",
+          "actor": "service-desk-03",
+          "note": "Proxy health was normal but the synthetic upstream health check failed, so the case moved to Application Support."
+        }
+      ]
+    },
+    {
+      "id": "SUP-107",
+      "title": "External display not detected through a dock",
+      "status": "resolved",
+      "category": "endpoint",
+      "requester_id": "synthetic-user-107",
+      "channel": "portal",
+      "created_at": "2026-08-18T12:00:00Z",
+      "impact": "single_user",
+      "urgency": "low",
+      "security_flags": [],
+      "symptoms": [
+        "dock charges laptop",
+        "display not detected",
+        "display works elsewhere"
+      ],
+      "priority": "P4",
+      "queue": "Endpoint Support",
+      "triage_reasons": [
+        "Matrix result: single_user impact + low urgency = P4.",
+        "Category endpoint routes to Endpoint Support.",
+        "Matched 1 knowledge article(s) using visible ticket terms."
+      ],
+      "knowledge_matches": [
+        {
+          "article_id": "KB-END-002",
+          "title": "Dock and display isolation",
+          "score": 5,
+          "matched_terms": [
+            "dock",
+            "display not detected",
+            "display works elsewhere"
+          ]
+        }
+      ],
+      "matches_expected_triage": true,
+      "sla": {
+        "response": {
+          "state": "met",
+          "target_hours": 8.0,
+          "elapsed_hours": 3.0,
+          "utilization_percent": 37.5,
+          "deadline": "2026-08-18T20:00:00Z",
+          "completed_at": "2026-08-18T15:00:00Z"
+        },
+        "resolution": {
+          "state": "met",
+          "target_hours": 72.0,
+          "elapsed_hours": 7.5,
+          "utilization_percent": 10.4,
+          "deadline": "2026-08-21T12:00:00Z",
+          "completed_at": "2026-08-18T19:30:00Z"
+        }
+      },
+      "timeline": [
+        {
+          "at": "2026-08-18T15:00:00Z",
+          "kind": "first_response",
+          "actor": "service-desk-02",
+          "note": "Confirmed the display and cable work on another device before changing dock firmware."
+        },
+        {
+          "at": "2026-08-18T19:30:00Z",
+          "kind": "resolved",
+          "actor": "endpoint-queue-01",
+          "note": "Applied the approved dock firmware update and verified charging, display detection, and wake behavior."
+        }
+      ]
+    },
+    {
+      "id": "SUP-108",
+      "title": "Unfamiliar successful sign-in notification",
+      "status": "in_progress",
+      "category": "security",
+      "requester_id": "synthetic-user-108",
+      "channel": "phone",
+      "created_at": "2026-08-19T15:10:00Z",
+      "impact": "single_user",
+      "urgency": "normal",
+      "security_flags": [
+        "suspicious_login"
+      ],
+      "symptoms": [
+        "unfamiliar sign-in",
+        "successful login notice",
+        "unknown device"
+      ],
+      "priority": "P2",
+      "queue": "Security Operations",
+      "triage_reasons": [
+        "Matrix result: single_user impact + normal urgency = P3.",
+        "Security flag suspicious_login requires P2; priority changed from P3 to P2.",
+        "Category security routes to Security Operations.",
+        "Matched 1 knowledge article(s) using visible ticket terms."
+      ],
+      "knowledge_matches": [
+        {
+          "article_id": "KB-SEC-001",
+          "title": "Suspected phishing containment",
+          "score": 4,
+          "matched_terms": [
+            "unfamiliar sign-in",
+            "unknown device"
+          ]
+        }
+      ],
+      "matches_expected_triage": true,
+      "sla": {
+        "response": {
+          "state": "met",
+          "target_hours": 1.0,
+          "elapsed_hours": 0.5,
+          "utilization_percent": 50.0,
+          "deadline": "2026-08-19T16:10:00Z",
+          "completed_at": "2026-08-19T15:40:00Z"
+        },
+        "resolution": {
+          "state": "within_target",
+          "target_hours": 8.0,
+          "elapsed_hours": 0.83,
+          "utilization_percent": 10.4,
+          "deadline": "2026-08-19T23:10:00Z",
+          "completed_at": null
+        }
+      },
+      "timeline": [
+        {
+          "at": "2026-08-19T15:40:00Z",
+          "kind": "first_response",
+          "actor": "service-desk-01",
+          "note": "Verified the reporter and began the suspicious-login containment checklist."
+        },
+        {
+          "at": "2026-08-19T15:48:00Z",
+          "kind": "escalated",
+          "actor": "service-desk-01",
+          "note": "Routed the evidence to Security Operations for session review and containment."
+        }
+      ]
+    }
+  ],
+  "diagnostics": [
+    {
+      "session_id": "DS-001",
+      "ticket_id": "SUP-101",
+      "playbook_id": "PB-SEC-PHISH",
+      "status": "escalated",
+      "escalation_required": true,
+      "next_action": "The link was opened; escalate for endpoint and session review.",
+      "checks": [
+        {
+          "check_id": "reporter-verified",
+          "title": "Reporter identity",
+          "status": "passed",
+          "instruction": "Verify the reporter through an approved channel.",
+          "evidence_key": "reporter_identity_verified",
+          "observed": true,
+          "expected": true,
+          "note": "Expected evidence recorded."
+        },
+        {
+          "check_id": "message-preserved",
+          "title": "Evidence preservation",
+          "status": "passed",
+          "instruction": "Preserve the suspicious message without forwarding or opening active content.",
+          "evidence_key": "message_preserved",
+          "observed": true,
+          "expected": true,
+          "note": "Expected evidence recorded."
+        },
+        {
+          "check_id": "link-opened",
+          "title": "Link interaction",
+          "status": "failed",
+          "instruction": "Record whether the reporter opened the link.",
+          "evidence_key": "link_opened",
+          "observed": true,
+          "expected": false,
+          "note": "The link was opened; escalate for endpoint and session review."
+        }
+      ]
+    },
+    {
+      "session_id": "DS-002",
+      "ticket_id": "SUP-102",
+      "playbook_id": "PB-NET-WIFI",
+      "status": "needs_attention",
+      "escalation_required": false,
+      "next_action": "Name resolution failed; preserve the resolver assignment and continue with direct-IP evidence.",
+      "checks": [
+        {
+          "check_id": "link-state",
+          "title": "Wireless link",
+          "status": "passed",
+          "instruction": "Confirm that the client is associated with the intended wireless network.",
+          "evidence_key": "link_up",
+          "observed": true,
+          "expected": true,
+          "note": "Expected evidence recorded."
+        },
+        {
+          "check_id": "address-state",
+          "title": "Address assignment",
+          "status": "passed",
+          "instruction": "Record whether the client has a valid managed address and gateway.",
+          "evidence_key": "valid_address",
+          "observed": true,
+          "expected": true,
+          "note": "Expected evidence recorded."
+        },
+        {
+          "check_id": "gateway-state",
+          "title": "Gateway reachability",
+          "status": "passed",
+          "instruction": "Record gateway reachability without publishing the private address.",
+          "evidence_key": "gateway_reachable",
+          "observed": true,
+          "expected": true,
+          "note": "Expected evidence recorded."
+        },
+        {
+          "check_id": "dns-state",
+          "title": "Name resolution",
+          "status": "failed",
+          "instruction": "Compare direct IP reachability with internal and public name resolution.",
+          "evidence_key": "dns_resolves",
+          "observed": false,
+          "expected": true,
+          "note": "Name resolution failed; preserve the resolver assignment and continue with direct-IP evidence."
+        },
+        {
+          "check_id": "direct-ip-state",
+          "title": "Direct IP reachability",
+          "status": "passed",
+          "instruction": "Record whether a known public IP is reachable.",
+          "evidence_key": "public_ip_reachable",
+          "observed": true,
+          "expected": true,
+          "note": "Expected evidence recorded."
+        }
+      ]
+    },
+    {
+      "session_id": "DS-003",
+      "ticket_id": "SUP-103",
+      "playbook_id": "PB-END-DISK",
+      "status": "incomplete",
+      "escalation_required": false,
+      "next_action": "Confirm a current recoverable backup or an approved alternative before deleting user data.",
+      "checks": [
+        {
+          "check_id": "disk-health",
+          "title": "Disk health",
+          "status": "passed",
+          "instruction": "Record the device's disk-health result before cleanup.",
+          "evidence_key": "disk_health_ok",
+          "observed": true,
+          "expected": true,
+          "note": "Expected evidence recorded."
+        },
+        {
+          "check_id": "backup-confirmed",
+          "title": "Backup state",
+          "status": "not_recorded",
+          "instruction": "Confirm a current recoverable backup or an approved alternative before deleting user data.",
+          "evidence_key": "backup_confirmed",
+          "observed": null,
+          "expected": true,
+          "note": "Record this observation before continuing."
+        }
+      ]
+    },
+    {
+      "session_id": "DS-004",
+      "ticket_id": "SUP-104",
+      "playbook_id": "PB-ID-LOCKOUT",
+      "status": "completed",
+      "escalation_required": false,
+      "next_action": null,
+      "checks": [
+        {
+          "check_id": "identity-verified",
+          "title": "Requester identity",
+          "status": "passed",
+          "instruction": "Verify the requester through the approved identity process.",
+          "evidence_key": "identity_verified",
+          "observed": true,
+          "expected": true,
+          "note": "Expected evidence recorded."
+        },
+        {
+          "check_id": "compromise-screen",
+          "title": "Compromise indicators",
+          "status": "passed",
+          "instruction": "Check for unfamiliar sign-ins, prompts, or repeated lockouts.",
+          "evidence_key": "compromise_indicators_present",
+          "observed": false,
+          "expected": false,
+          "note": "Expected evidence recorded."
+        },
+        {
+          "check_id": "mfa-verified",
+          "title": "Restored sign-in",
+          "status": "passed",
+          "instruction": "Confirm sign-in and multifactor authentication without collecting a code.",
+          "evidence_key": "signin_and_mfa_verified",
+          "observed": true,
+          "expected": true,
+          "note": "Expected evidence recorded."
+        }
+      ]
+    },
+    {
+      "session_id": "DS-005",
+      "ticket_id": "SUP-106",
+      "playbook_id": "PB-APP-502",
+      "status": "escalated",
+      "escalation_required": true,
+      "next_action": "The proxy is reachable but the upstream is unhealthy; escalate to the owning application team.",
+      "checks": [
+        {
+          "check_id": "client-path",
+          "title": "Independent client path",
+          "status": "passed",
+          "instruction": "Confirm the response from one separate network and record its timestamp.",
+          "evidence_key": "client_path_healthy",
+          "observed": true,
+          "expected": true,
+          "note": "Expected evidence recorded."
+        },
+        {
+          "check_id": "proxy-health",
+          "title": "Proxy reachability",
+          "status": "passed",
+          "instruction": "Record the proxy or edge health result.",
+          "evidence_key": "proxy_reachable",
+          "observed": true,
+          "expected": true,
+          "note": "Expected evidence recorded."
+        },
+        {
+          "check_id": "upstream-health",
+          "title": "Upstream health",
+          "status": "failed",
+          "instruction": "Compare the upstream health result with the proxy result.",
+          "evidence_key": "upstream_healthy",
+          "observed": false,
+          "expected": true,
+          "note": "The proxy is reachable but the upstream is unhealthy; escalate to the owning application team."
+        }
+      ]
+    },
+    {
+      "session_id": "DS-006",
+      "ticket_id": "SUP-107",
+      "playbook_id": "PB-END-DOCK",
+      "status": "completed",
+      "escalation_required": false,
+      "next_action": null,
+      "checks": [
+        {
+          "check_id": "display-known-good",
+          "title": "Known-good display path",
+          "status": "passed",
+          "instruction": "Test the display and cable on a known-good workstation.",
+          "evidence_key": "display_path_healthy",
+          "observed": true,
+          "expected": true,
+          "note": "Expected evidence recorded."
+        },
+        {
+          "check_id": "dock-supported",
+          "title": "Dock compatibility",
+          "status": "passed",
+          "instruction": "Confirm the dock is approved for the laptop model.",
+          "evidence_key": "dock_supported",
+          "observed": true,
+          "expected": true,
+          "note": "Expected evidence recorded."
+        },
+        {
+          "check_id": "firmware-approved",
+          "title": "Firmware change",
+          "status": "passed",
+          "instruction": "Record whether the available firmware update is approved.",
+          "evidence_key": "firmware_update_approved",
+          "observed": true,
+          "expected": true,
+          "note": "Expected evidence recorded."
+        },
+        {
+          "check_id": "post-change-verified",
+          "title": "Post-change verification",
+          "status": "passed",
+          "instruction": "Verify charging, display detection, and wake behavior after the update.",
+          "evidence_key": "post_change_verified",
+          "observed": true,
+          "expected": true,
+          "note": "Expected evidence recorded."
+        }
+      ]
+    }
+  ]
+}

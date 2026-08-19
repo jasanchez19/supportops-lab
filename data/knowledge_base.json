@@ -1,0 +1,101 @@
+[
+  {
+    "id": "KB-APP-001",
+    "title": "Bounded HTTP 502 isolation",
+    "category": "application",
+    "summary": "Separate client, proxy, and upstream evidence before changing service configuration.",
+    "match_terms": ["HTTP 502", "502 response", "portal unavailable"],
+    "steps": [
+      "Confirm the response from one separate network and record the timestamp.",
+      "Check public status and DNS/TLS reachability without bypassing certificate errors.",
+      "Compare proxy health with the upstream health result.",
+      "Escalate with timestamps and the failed boundary; do not restart an unknown production service."
+    ],
+    "escalation_triggers": ["organization-wide failure", "healthy proxy with failed upstream", "unknown production ownership"]
+  },
+  {
+    "id": "KB-COL-001",
+    "title": "Shared workspace permission recovery",
+    "category": "collaboration",
+    "summary": "Confirm scope and ownership before restoring an edit role.",
+    "match_terms": ["shared workspace", "access denied", "cannot edit"],
+    "steps": [
+      "Confirm whether read access works and identify the affected group.",
+      "Check the current role and recent approved membership changes.",
+      "Obtain workspace-owner approval before increasing access.",
+      "Apply the smallest role change and verify with one affected member."
+    ],
+    "escalation_triggers": ["owner unavailable", "sensitive workspace", "unexpected membership change"]
+  },
+  {
+    "id": "KB-END-001",
+    "title": "Recovery-safe disk pressure response",
+    "category": "endpoint",
+    "summary": "Measure, protect user data, and limit cleanup to approved disposable content.",
+    "match_terms": ["low disk space", "cannot save file", "backup not confirmed"],
+    "steps": [
+      "Record free space and disk-health evidence.",
+      "Confirm backup state before deleting or moving user data.",
+      "Identify approved caches, temporary files, or managed installers.",
+      "Recheck free space and application behavior after the bounded cleanup."
+    ],
+    "escalation_triggers": ["disk health warning", "backup unavailable", "unknown large user folder"]
+  },
+  {
+    "id": "KB-END-002",
+    "title": "Dock and display isolation",
+    "category": "endpoint",
+    "summary": "Test the cable, display, dock, and laptop as separate boundaries.",
+    "match_terms": ["dock", "display not detected", "display works elsewhere"],
+    "steps": [
+      "Verify the display and cable on a known-good workstation.",
+      "Check power delivery and the approved compatibility list.",
+      "Record current dock firmware before applying an approved update.",
+      "Verify charging, display detection, and wake behavior."
+    ],
+    "escalation_triggers": ["unsupported dock", "firmware update failure", "hardware damage"]
+  },
+  {
+    "id": "KB-ID-001",
+    "title": "Verified account-lockout recovery",
+    "category": "identity_access",
+    "summary": "Restore access only after identity verification and compromise screening.",
+    "match_terms": ["account locked", "password attempts", "cannot sign in"],
+    "steps": [
+      "Verify the requester through the approved identity process.",
+      "Check lockout reason and recent sign-in notices for compromise indicators.",
+      "Clear the lockout and require an approved password reset when appropriate.",
+      "Confirm sign-in and multifactor authentication without asking for a password or code."
+    ],
+    "escalation_triggers": ["identity cannot be verified", "unfamiliar sign-in", "repeated lockout after reset"]
+  },
+  {
+    "id": "KB-NET-001",
+    "title": "Wireless DNS fault isolation",
+    "category": "network",
+    "summary": "Compare link, addressing, gateway, and DNS evidence before changing a client.",
+    "match_terms": ["wireless", "DNS does not resolve", "wired connection works"],
+    "steps": [
+      "Confirm affected users, location, and whether the wireless link is associated.",
+      "Record address, gateway, and resolver assignments without publishing private values.",
+      "Compare gateway reachability, direct IP reachability, and name resolution.",
+      "Escalate the failed network boundary with timestamps and affected scope."
+    ],
+    "escalation_triggers": ["team-wide scope", "resolver failure", "network policy mismatch"]
+  },
+  {
+    "id": "KB-SEC-001",
+    "title": "Suspected phishing containment",
+    "category": "security",
+    "summary": "Protect the account and preserve evidence without interacting with the suspicious message.",
+    "match_terms": ["unexpected sign-in link", "credentials entered", "unfamiliar sender", "unfamiliar sign-in", "unknown device"],
+    "steps": [
+      "Verify the reporter through an approved channel.",
+      "Ask whether the link was opened and whether credentials or codes were entered.",
+      "Preserve the message and sign-in notice without forwarding active content.",
+      "Escalate for session revocation, credential reset, and sign-in review when compromise is possible."
+    ],
+    "escalation_triggers": ["credentials entered", "successful unfamiliar sign-in", "malware signal"]
+  }
+]
+

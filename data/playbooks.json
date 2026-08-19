@@ -1,0 +1,243 @@
+[
+  {
+    "id": "PB-APP-502",
+    "title": "HTTP 502 boundary check",
+    "category": "application",
+    "checks": [
+      {
+        "id": "client-path",
+        "title": "Independent client path",
+        "instruction": "Confirm the response from one separate network and record its timestamp.",
+        "evidence_key": "client_path_healthy",
+        "expected": true,
+        "on_fail": "stop",
+        "failure_note": "The client path is not healthy; isolate local connectivity before changing the service."
+      },
+      {
+        "id": "proxy-health",
+        "title": "Proxy reachability",
+        "instruction": "Record the proxy or edge health result.",
+        "evidence_key": "proxy_reachable",
+        "expected": true,
+        "on_fail": "escalate",
+        "failure_note": "The proxy boundary failed; escalate with the timestamp and health evidence."
+      },
+      {
+        "id": "upstream-health",
+        "title": "Upstream health",
+        "instruction": "Compare the upstream health result with the proxy result.",
+        "evidence_key": "upstream_healthy",
+        "expected": true,
+        "on_fail": "escalate",
+        "failure_note": "The proxy is reachable but the upstream is unhealthy; escalate to the owning application team."
+      }
+    ]
+  },
+  {
+    "id": "PB-END-DISK",
+    "title": "Recovery-safe disk pressure check",
+    "category": "endpoint",
+    "checks": [
+      {
+        "id": "disk-health",
+        "title": "Disk health",
+        "instruction": "Record the device's disk-health result before cleanup.",
+        "evidence_key": "disk_health_ok",
+        "expected": true,
+        "on_fail": "escalate",
+        "failure_note": "Disk health is not normal; stop cleanup and escalate for recovery planning."
+      },
+      {
+        "id": "backup-confirmed",
+        "title": "Backup state",
+        "instruction": "Confirm a current recoverable backup or an approved alternative before deleting user data.",
+        "evidence_key": "backup_confirmed",
+        "expected": true,
+        "on_fail": "stop",
+        "failure_note": "Backup is not confirmed; limit action to measurement and approved disposable files."
+      },
+      {
+        "id": "safe-scope",
+        "title": "Cleanup scope",
+        "instruction": "Record whether the proposed files are approved disposable content.",
+        "evidence_key": "cleanup_scope_approved",
+        "expected": true,
+        "on_fail": "stop",
+        "failure_note": "The deletion scope is not approved; do not remove unknown files."
+      }
+    ]
+  },
+  {
+    "id": "PB-END-DOCK",
+    "title": "Dock and display boundary check",
+    "category": "endpoint",
+    "checks": [
+      {
+        "id": "display-known-good",
+        "title": "Known-good display path",
+        "instruction": "Test the display and cable on a known-good workstation.",
+        "evidence_key": "display_path_healthy",
+        "expected": true,
+        "on_fail": "stop",
+        "failure_note": "The display or cable path failed; replace that boundary before changing the dock."
+      },
+      {
+        "id": "dock-supported",
+        "title": "Dock compatibility",
+        "instruction": "Confirm the dock is approved for the laptop model.",
+        "evidence_key": "dock_supported",
+        "expected": true,
+        "on_fail": "escalate",
+        "failure_note": "The dock is not on the approved compatibility list."
+      },
+      {
+        "id": "firmware-approved",
+        "title": "Firmware change",
+        "instruction": "Record whether the available firmware update is approved.",
+        "evidence_key": "firmware_update_approved",
+        "expected": true,
+        "on_fail": "stop",
+        "failure_note": "No approved firmware change is available; do not apply an unverified package."
+      },
+      {
+        "id": "post-change-verified",
+        "title": "Post-change verification",
+        "instruction": "Verify charging, display detection, and wake behavior after the update.",
+        "evidence_key": "post_change_verified",
+        "expected": true,
+        "on_fail": "escalate",
+        "failure_note": "The approved change did not restore the full dock workflow."
+      }
+    ]
+  },
+  {
+    "id": "PB-ID-LOCKOUT",
+    "title": "Verified account-lockout recovery",
+    "category": "identity_access",
+    "checks": [
+      {
+        "id": "identity-verified",
+        "title": "Requester identity",
+        "instruction": "Verify the requester through the approved identity process.",
+        "evidence_key": "identity_verified",
+        "expected": true,
+        "on_fail": "escalate",
+        "failure_note": "Identity was not verified; do not disclose or modify account state."
+      },
+      {
+        "id": "compromise-screen",
+        "title": "Compromise indicators",
+        "instruction": "Check for unfamiliar sign-ins, prompts, or repeated lockouts.",
+        "evidence_key": "compromise_indicators_present",
+        "expected": false,
+        "on_fail": "escalate",
+        "failure_note": "Compromise indicators are present; switch to the security containment workflow."
+      },
+      {
+        "id": "mfa-verified",
+        "title": "Restored sign-in",
+        "instruction": "Confirm sign-in and multifactor authentication without collecting a code.",
+        "evidence_key": "signin_and_mfa_verified",
+        "expected": true,
+        "on_fail": "escalate",
+        "failure_note": "Access was not fully restored; retain the incident record and escalate."
+      }
+    ]
+  },
+  {
+    "id": "PB-NET-WIFI",
+    "title": "Wireless DNS fault isolation",
+    "category": "network",
+    "checks": [
+      {
+        "id": "link-state",
+        "title": "Wireless link",
+        "instruction": "Confirm that the client is associated with the intended wireless network.",
+        "evidence_key": "link_up",
+        "expected": true,
+        "on_fail": "stop",
+        "failure_note": "The wireless link is down; resolve association before testing higher layers."
+      },
+      {
+        "id": "address-state",
+        "title": "Address assignment",
+        "instruction": "Record whether the client has a valid managed address and gateway.",
+        "evidence_key": "valid_address",
+        "expected": true,
+        "on_fail": "escalate",
+        "failure_note": "Address assignment failed across the affected scope; escalate the wireless segment evidence."
+      },
+      {
+        "id": "gateway-state",
+        "title": "Gateway reachability",
+        "instruction": "Record gateway reachability without publishing the private address.",
+        "evidence_key": "gateway_reachable",
+        "expected": true,
+        "on_fail": "escalate",
+        "failure_note": "The gateway is unreachable from the affected segment."
+      },
+      {
+        "id": "dns-state",
+        "title": "Name resolution",
+        "instruction": "Compare direct IP reachability with internal and public name resolution.",
+        "evidence_key": "dns_resolves",
+        "expected": true,
+        "on_fail": "continue",
+        "failure_note": "Name resolution failed; preserve the resolver assignment and continue with direct-IP evidence."
+      },
+      {
+        "id": "direct-ip-state",
+        "title": "Direct IP reachability",
+        "instruction": "Record whether a known public IP is reachable.",
+        "evidence_key": "public_ip_reachable",
+        "expected": true,
+        "on_fail": "escalate",
+        "failure_note": "Direct IP reachability also failed; the issue extends below DNS."
+      }
+    ]
+  },
+  {
+    "id": "PB-SEC-PHISH",
+    "title": "Suspected phishing containment",
+    "category": "security",
+    "checks": [
+      {
+        "id": "reporter-verified",
+        "title": "Reporter identity",
+        "instruction": "Verify the reporter through an approved channel.",
+        "evidence_key": "reporter_identity_verified",
+        "expected": true,
+        "on_fail": "stop",
+        "failure_note": "Reporter identity is not verified; stop account-specific discussion."
+      },
+      {
+        "id": "message-preserved",
+        "title": "Evidence preservation",
+        "instruction": "Preserve the suspicious message without forwarding or opening active content.",
+        "evidence_key": "message_preserved",
+        "expected": true,
+        "on_fail": "continue",
+        "failure_note": "The original message is not preserved; record available metadata without interacting with the link."
+      },
+      {
+        "id": "link-opened",
+        "title": "Link interaction",
+        "instruction": "Record whether the reporter opened the link.",
+        "evidence_key": "link_opened",
+        "expected": false,
+        "on_fail": "escalate",
+        "failure_note": "The link was opened; escalate for endpoint and session review."
+      },
+      {
+        "id": "credentials-entered",
+        "title": "Credential exposure",
+        "instruction": "Record whether credentials or codes were entered.",
+        "evidence_key": "credentials_entered",
+        "expected": false,
+        "on_fail": "escalate",
+        "failure_note": "Credentials were entered; escalate for containment, session revocation, and credential reset."
+      }
+    ]
+  }
+]
+

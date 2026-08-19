@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>SupportOps Lab report</title>
+  <style>
+    :root {
+      --ink: #102236;
+      --muted: #536579;
+      --paper: #f7f4ed;
+      --surface: #fffdf8;
+      --line: #cbd3d8;
+      --navy: #0d2a42;
+      --blue: #166284;
+      --cyan: #bde7e4;
+      --good: #1f6b50;
+      --good-bg: #ddefe6;
+      --warn: #815114;
+      --warn-bg: #f7e4bb;
+      --bad: #9a332b;
+      --bad-bg: #f5d6cf;
+      --focus: #f09a2a;
+      --shadow: 0 14px 38px rgba(13, 42, 66, .10);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.55 "Avenir Next", Avenir, "Segoe UI", sans-serif; }
+    ::selection { background: var(--cyan); color: var(--navy); }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+    a { color: var(--blue); text-decoration-thickness: .08em; text-underline-offset: .18em; }
+    code { font: .86em/1.3 "SFMono-Regular", Consolas, monospace; background: #e8edf0; border-radius: .25rem; padding: .14rem .32rem; }
+    .topbar { background: var(--navy); color: #f7fbff; border-bottom: 5px solid var(--focus); }
+    .topbar-inner { width: min(1180px, calc(100% - 40px)); margin: auto; padding: 54px 0 46px; display: grid; grid-template-columns: 1.35fr .65fr; gap: 48px; align-items: end; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { max-width: 12ch; margin-bottom: 20px; font: 650 clamp(2.7rem, 7vw, 5.4rem)/.92 "Avenir Next", Avenir, sans-serif; letter-spacing: -.04em; }
+    .lede { max-width: 65ch; color: #d7e6ef; font-size: 1.12rem; }
+    .asof { border-top: 1px solid #527087; padding-top: 18px; color: #d7e6ef; }
+    .asof strong { display: block; margin-bottom: 4px; color: white; font-size: 1.1rem; }
+    main { width: min(1180px, calc(100% - 40px)); margin: auto; }
+    .status-band { margin: 34px 0 50px; padding: 24px 26px; background: var(--cyan); border: 1px solid #8cc8c5; box-shadow: var(--shadow); display: flex; justify-content: space-between; gap: 24px; align-items: center; }
+    .status-band p { margin: 0; font-size: clamp(1.1rem, 2.3vw, 1.55rem); font-weight: 600; letter-spacing: -.02em; }
+    .status-band small { max-width: 30ch; color: #315c61; text-align: right; }
+    .section-heading { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: end; margin: 70px 0 22px; }
+    h2 { margin-bottom: 0; font-size: clamp(1.8rem, 4vw, 3.2rem); line-height: 1.02; letter-spacing: -.035em; }
+    .section-heading p { margin: 0; max-width: 65ch; color: var(--muted); }
+    .distribution { padding: 16px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 10px 28px; color: var(--muted); }
+    .distribution-item b { color: var(--ink); font-variant-numeric: tabular-nums; }
+    .table-wrap { overflow-x: auto; background: var(--surface); box-shadow: var(--shadow); }
+    table { width: 100%; border-collapse: collapse; min-width: 880px; }
+    th { padding: 14px 16px; text-align: left; color: #d7e6ef; background: var(--navy); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; }
+    td { padding: 18px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #f1f5f4; }
+    td:first-child { min-width: 260px; }
+    .ticket-cell span { display: block; margin-top: 3px; color: var(--muted); font-size: .9rem; }
+    .priority { display: inline-block; min-width: 2.25rem; text-align: center; font-variant-numeric: tabular-nums; }
+    .priority.p1 { color: var(--bad); } .priority.p2 { color: #80511b; } .priority.p3 { color: var(--blue); } .priority.p4 { color: var(--muted); }
+    .state { display: inline-flex; align-items: center; min-height: 1.8rem; padding: .25rem .58rem; border-radius: 2rem; font-size: .78rem; font-weight: 700; white-space: nowrap; }
+    .state.good { color: var(--good); background: var(--good-bg); }
+    .state.warn { color: var(--warn); background: var(--warn-bg); }
+    .state.bad { color: var(--bad); background: var(--bad-bg); }
+    .state.neutral { color: var(--muted); background: #e8edf0; }
+    .ticket-list { border-top: 1px solid var(--line); }
+    .ticket-detail { border-bottom: 1px solid var(--line); scroll-margin-top: 18px; }
+    .ticket-detail summary { cursor: pointer; list-style: none; padding: 22px 4px; display: flex; justify-content: space-between; gap: 24px; align-items: center; }
+    .ticket-detail summary::-webkit-details-marker { display: none; }
+    .ticket-detail summary > span:first-child::before { content: "+"; display: inline-block; width: 1.5rem; color: var(--blue); font-size: 1.3rem; }
+    .ticket-detail[open] summary > span:first-child::before { content: "−"; }
+    .summary-meta { display: flex; gap: 18px; color: var(--muted); white-space: nowrap; }
+    .detail-grid { padding: 8px 0 34px 32px; display: grid; grid-template-columns: .85fr 1.15fr; gap: 56px; }
+    .detail-grid h3 { margin: 24px 0 9px; font-size: 1rem; }
+    .detail-grid ul { margin: 0; padding-left: 20px; }
+    .knowledge-list small { display: block; color: var(--muted); }
+    .timeline { margin: 0; padding: 0; list-style: none; }
+    .timeline li { display: grid; grid-template-columns: 150px 1fr; gap: 18px; padding: 0 0 18px; }
+    .timeline time { color: var(--muted); font: .75rem/1.45 "SFMono-Regular", Consolas, monospace; }
+    .timeline p { margin: 3px 0; } .timeline small { color: var(--muted); }
+    .diagnostics { background: var(--navy); color: #f7fbff; margin: 74px calc(50% - 50vw) 0; padding: 62px max(20px, calc((100vw - 1180px) / 2)); }
+    .diagnostics .section-heading { margin-top: 0; }
+    .diagnostics .section-heading p { color: #c4d8e4; }
+    .diagnostic-row { display: grid; grid-template-columns: 1fr auto 1.2fr; gap: 28px; align-items: center; padding: 22px 0; border-top: 1px solid #44647d; }
+    .diagnostic-row:last-child { border-bottom: 1px solid #44647d; }
+    .diagnostic-row h3 { margin: 7px 0 2px; } .diagnostic-row p { margin: 0; color: #c4d8e4; }
+    .diagnostic-row code { color: #cdeeed; background: #173b55; }
+    footer { padding: 38px 0 58px; color: var(--muted); font-size: .9rem; }
+    @media (max-width: 760px) {
+      .topbar-inner, .section-heading { grid-template-columns: 1fr; gap: 24px; }
+      .topbar-inner { padding: 42px 0 34px; }
+      h1 { font-size: clamp(2.8rem, 16vw, 4.4rem); }
+      .status-band { align-items: flex-start; flex-direction: column; }
+      .status-band small { text-align: left; }
+      .table-wrap { overflow: visible; box-shadow: none; }
+      table, tbody, tr, td { display: block; min-width: 0; }
+      thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+      tr { margin-bottom: 16px; padding: 15px 16px; background: var(--surface); box-shadow: 0 8px 24px rgba(13, 42, 66, .08); }
+      td { padding: 8px 0; border: 0; display: grid; grid-template-columns: 94px 1fr; gap: 10px; }
+      td::before { content: attr(data-label); color: var(--muted); font-size: .75rem; letter-spacing: .05em; text-transform: uppercase; }
+      td:first-child { min-width: 0; }
+      .ticket-cell { min-width: 0; }
+      .ticket-detail summary { align-items: flex-start; flex-direction: column; }
+      .summary-meta { padding-left: 1.5rem; }
+      .detail-grid { grid-template-columns: 1fr; gap: 12px; padding-left: 0; }
+      .timeline li { grid-template-columns: 1fr; gap: 5px; }
+      .diagnostic-row { grid-template-columns: 1fr; gap: 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1>Support operations, under evidence.</h1>
+        <p class="lede">A reproducible service-desk review of ticket priority, ownership, diagnostic decisions, SLA state, and resolution history.</p>
+      </div>
+      <p class="asof"><strong>Synthetic operations snapshot</strong>Fixed at 2026-08-19T16:00:00Z<br>Elapsed clock-hour SLA policy</p>
+    </div>
+  </header>
+  <main>
+    <section class="status-band" aria-label="Current operating status">
+      <p>5 open tickets. 4 SLA signals need attention. 2 diagnostic sessions require escalation.</p>
+      <small>100.0% agreement with the seeded triage expectations.</small>
+    </section>
+
+    <div class="section-heading">
+      <h2>Queue position</h2>
+      <p>The table keeps the operating decision and its evidence together: assigned priority, owning queue, SLA state, and the first matching knowledge article.</p>
+    </div>
+    <div class="distribution" aria-label="Priority distribution"><span class="distribution-item"><b>2</b> P1</span><span class="distribution-item"><b>4</b> P2</span><span class="distribution-item"><b>1</b> P3</span><span class="distribution-item"><b>1</b> P4</span></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Ticket</th><th>Priority</th><th>Queue</th><th>Response</th><th>Resolution</th><th>Knowledge</th></tr></thead>
+        <tbody><tr><td data-label="Ticket"><div class="ticket-cell"><a href="#SUP-101">SUP-101</a><span>Suspicious sign-in page opened from a message</span></div></td><td data-label="Priority"><strong class="priority p1">P1</strong></td><td data-label="Queue">Security Operations</td><td data-label="Response"><span class="state good">Met</span></td><td data-label="Resolution"><span class="state bad">Breached</span></td><td data-label="Knowledge"><code>KB-SEC-001</code></td></tr><tr><td data-label="Ticket"><div class="ticket-cell"><a href="#SUP-102">SUP-102</a><span>Design team loses access to office wireless</span></div></td><td data-label="Priority"><strong class="priority p2">P2</strong></td><td data-label="Queue">Network Operations</td><td data-label="Response"><span class="state good">Met</span></td><td data-label="Resolution"><span class="state good">Met</span></td><td data-label="Knowledge"><code>KB-NET-001</code></td></tr><tr><td data-label="Ticket"><div class="ticket-cell"><a href="#SUP-103">SUP-103</a><span>Laptop reports critically low disk space</span></div></td><td data-label="Priority"><strong class="priority p3">P3</strong></td><td data-label="Queue">Endpoint Support</td><td data-label="Response"><span class="state bad">Breached</span></td><td data-label="Resolution"><span class="state good">Within Target</span></td><td data-label="Knowledge"><code>KB-END-001</code></td></tr><tr><td data-label="Ticket"><div class="ticket-cell"><a href="#SUP-104">SUP-104</a><span>Account locked after repeated password attempts</span></div></td><td data-label="Priority"><strong class="priority p2">P2</strong></td><td data-label="Queue">Identity &amp; Access</td><td data-label="Response"><span class="state good">Met</span></td><td data-label="Resolution"><span class="state good">Met</span></td><td data-label="Knowledge"><code>KB-ID-001</code></td></tr><tr><td data-label="Ticket"><div class="ticket-cell"><a href="#SUP-105">SUP-105</a><span>Finance group cannot edit a shared workspace</span></div></td><td data-label="Priority"><strong class="priority p2">P2</strong></td><td data-label="Queue">Workplace Applications</td><td data-label="Response"><span class="state bad">Breached</span></td><td data-label="Resolution"><span class="state bad">Breached</span></td><td data-label="Knowledge"><code>KB-COL-001</code></td></tr><tr><td data-label="Ticket"><div class="ticket-cell"><a href="#SUP-106">SUP-106</a><span>Customer portal returns HTTP 502 for all users</span></div></td><td data-label="Priority"><strong class="priority p1">P1</strong></td><td data-label="Queue">Application Support</td><td data-label="Response"><span class="state good">Met</span></td><td data-label="Resolution"><span class="state good">Within Target</span></td><td data-label="Knowledge"><code>KB-APP-001</code></td></tr><tr><td data-label="Ticket"><div class="ticket-cell"><a href="#SUP-107">SUP-107</a><span>External display not detected through a dock</span></div></td><td data-label="Priority"><strong class="priority p4">P4</strong></td><td data-label="Queue">Endpoint Support</td><td data-label="Response"><span class="state good">Met</span></td><td data-label="Resolution"><span class="state good">Met</span></td><td data-label="Knowledge"><code>KB-END-002</code></td></tr><tr><td data-label="Ticket"><div class="ticket-cell"><a href="#SUP-108">SUP-108</a><span>Unfamiliar successful sign-in notification</span></div></td><td data-label="Priority"><strong class="priority p2">P2</strong></td><td data-label="Queue">Security Operations</td><td data-label="Response"><span class="state good">Met</span></td><td data-label="Resolution"><span class="state good">Within Target</span></td><td data-label="Knowledge"><code>KB-SEC-001</code></td></tr></tbody>
+      </table>
+    </div>
+
+    <div class="section-heading">
+      <h2>Decision record</h2>
+      <p>Open a ticket to inspect the matrix decision, security override, routing rule, knowledge match, and chronological audit trail.</p>
+    </div>
+    <div class="ticket-list">
+            <details class="ticket-detail" id="SUP-101">
+              <summary>
+                <span><b>SUP-101</b> Suspicious sign-in page opened from a message</span>
+                <span class="summary-meta"><strong class="priority p1">P1</strong> Security Operations</span>
+              </summary>
+              <div class="detail-grid">
+                <section>
+                  <h3>Triage decision</h3>
+                  <ul><li>Matrix result: single_user impact + high urgency = P2.</li><li>Security flag suspected_phishing requires P1; priority changed from P2 to P1.</li><li>Security flag compromised_account requires P1; priority changed from P1 to P1.</li><li>Category security routes to Security Operations.</li><li>Matched 1 knowledge article(s) using visible ticket terms.</li></ul>
+                  <h3>Knowledge matches</h3>
+                  <ul class="knowledge-list"><li><code>KB-SEC-001</code> Suspected phishing containment <small>unexpected sign-in link, credentials entered, unfamiliar sender</small></li></ul>
+                </section>
+                <section>
+                  <h3>Audit timeline</h3>
+                  <ol class="timeline"><li><time>2026-08-19T08:08:00Z</time><div><strong>First Response</strong><p>Verified the reporter through the approved identity workflow and asked them to stop using the affected session.</p><small>service-desk-01</small></div></li><li><time>2026-08-19T08:14:00Z</time><div><strong>Triaged</strong><p>Preserved the message and routed the case to Security Operations as a possible account compromise.</p><small>service-desk-01</small></div></li><li><time>2026-08-19T08:19:00Z</time><div><strong>Escalated</strong><p>Triggered account containment and session-revocation review; no destructive mailbox action was taken.</p><small>service-desk-01</small></div></li></ol>
+                </section>
+              </div>
+            </details>
+            <details class="ticket-detail" id="SUP-102">
+              <summary>
+                <span><b>SUP-102</b> Design team loses access to office wireless</span>
+                <span class="summary-meta"><strong class="priority p2">P2</strong> Network Operations</span>
+              </summary>
+              <div class="detail-grid">
+                <section>
+                  <h3>Triage decision</h3>
+                  <ul><li>Matrix result: team impact + high urgency = P2.</li><li>Category network routes to Network Operations.</li><li>Matched 1 knowledge article(s) using visible ticket terms.</li></ul>
+                  <h3>Knowledge matches</h3>
+                  <ul class="knowledge-list"><li><code>KB-NET-001</code> Wireless DNS fault isolation <small>wireless, dns does not resolve, wired connection works</small></li></ul>
+                </section>
+                <section>
+                  <h3>Audit timeline</h3>
+                  <ol class="timeline"><li><time>2026-08-19T09:35:00Z</time><div><strong>First Response</strong><p>Confirmed the affected scope and compared wireless and wired behavior before changing a client setting.</p><small>service-desk-02</small></div></li><li><time>2026-08-19T09:47:00Z</time><div><strong>Triaged</strong><p>Isolated the failure to DNS responses on the wireless segment and assigned Network Operations.</p><small>service-desk-02</small></div></li><li><time>2026-08-19T11:20:00Z</time><div><strong>Resolved</strong><p>Corrected the synthetic resolver policy, renewed one client lease, and verified internal and public name resolution.</p><small>network-queue-01</small></div></li></ol>
+                </section>
+              </div>
+            </details>
+            <details class="ticket-detail" id="SUP-103">
+              <summary>
+                <span><b>SUP-103</b> Laptop reports critically low disk space</span>
+                <span class="summary-meta"><strong class="priority p3">P3</strong> Endpoint Support</span>
+              </summary>
+              <div class="detail-grid">
+                <section>
+                  <h3>Triage decision</h3>
+                  <ul><li>Matrix result: single_user impact + normal urgency = P3.</li><li>Category endpoint routes to Endpoint Support.</li><li>Matched 1 knowledge article(s) using visible ticket terms.</li></ul>
+                  <h3>Knowledge matches</h3>
+                  <ul class="knowledge-list"><li><code>KB-END-001</code> Recovery-safe disk pressure response <small>low disk space, cannot save file, backup not confirmed</small></li></ul>
+                </section>
+                <section>
+                  <h3>Audit timeline</h3>
+                  <ol class="timeline"><li><time>2026-08-19T12:10:00Z</time><div><strong>First Response</strong><p>Collected disk-health and storage-usage evidence; did not delete user files or clear unknown folders.</p><small>service-desk-03</small></div></li><li><time>2026-08-19T12:28:00Z</time><div><strong>Waiting</strong><p>Paused cleanup until backup status and a recovery-safe deletion scope are confirmed.</p><small>service-desk-03</small></div></li></ol>
+                </section>
+              </div>
+            </details>
+            <details class="ticket-detail" id="SUP-104">
+              <summary>
+                <span><b>SUP-104</b> Account locked after repeated password attempts</span>
+                <span class="summary-meta"><strong class="priority p2">P2</strong> Identity &amp; Access</span>
+              </summary>
+              <div class="detail-grid">
+                <section>
+                  <h3>Triage decision</h3>
+                  <ul><li>Matrix result: single_user impact + high urgency = P2.</li><li>Category identity_access routes to Identity &amp; Access.</li><li>Matched 2 knowledge article(s) using visible ticket terms.</li></ul>
+                  <h3>Knowledge matches</h3>
+                  <ul class="knowledge-list"><li><code>KB-ID-001</code> Verified account-lockout recovery <small>account locked, password attempts, cannot sign in</small></li><li><code>KB-SEC-001</code> Suspected phishing containment <small>unfamiliar sign-in</small></li></ul>
+                </section>
+                <section>
+                  <h3>Audit timeline</h3>
+                  <ol class="timeline"><li><time>2026-08-19T14:50:00Z</time><div><strong>First Response</strong><p>Verified identity through the approved process before discussing account state.</p><small>service-desk-01</small></div></li><li><time>2026-08-19T15:05:00Z</time><div><strong>Resolved</strong><p>Cleared the lockout, required a password reset, and confirmed successful sign-in with multifactor authentication.</p><small>service-desk-01</small></div></li></ol>
+                </section>
+              </div>
+            </details>
+            <details class="ticket-detail" id="SUP-105">
+              <summary>
+                <span><b>SUP-105</b> Finance group cannot edit a shared workspace</span>
+                <span class="summary-meta"><strong class="priority p2">P2</strong> Workplace Applications</span>
+              </summary>
+              <div class="detail-grid">
+                <section>
+                  <h3>Triage decision</h3>
+                  <ul><li>Matrix result: team impact + normal urgency = P2.</li><li>Category collaboration routes to Workplace Applications.</li><li>Matched 1 knowledge article(s) using visible ticket terms.</li></ul>
+                  <h3>Knowledge matches</h3>
+                  <ul class="knowledge-list"><li><code>KB-COL-001</code> Shared workspace permission recovery <small>shared workspace, access denied, cannot edit</small></li></ul>
+                </section>
+                <section>
+                  <h3>Audit timeline</h3>
+                  <ol class="timeline"><li><time>2026-08-19T08:30:00Z</time><div><strong>First Response</strong><p>Confirmed that read access works and captured the affected group and workspace without collecting document contents.</p><small>service-desk-02</small></div></li><li><time>2026-08-19T09:05:00Z</time><div><strong>Waiting</strong><p>Requested owner approval before restoring the group&#x27;s edit role.</p><small>service-desk-02</small></div></li></ol>
+                </section>
+              </div>
+            </details>
+            <details class="ticket-detail" id="SUP-106">
+              <summary>
+                <span><b>SUP-106</b> Customer portal returns HTTP 502 for all users</span>
+                <span class="summary-meta"><strong class="priority p1">P1</strong> Application Support</span>
+              </summary>
+              <div class="detail-grid">
+                <section>
+                  <h3>Triage decision</h3>
+                  <ul><li>Matrix result: organization impact + high urgency = P1.</li><li>Category application routes to Application Support.</li><li>Matched 1 knowledge article(s) using visible ticket terms.</li></ul>
+                  <h3>Knowledge matches</h3>
+                  <ul class="knowledge-list"><li><code>KB-APP-001</code> Bounded HTTP 502 isolation <small>http 502, 502 response, portal unavailable</small></li></ul>
+                </section>
+                <section>
+                  <h3>Audit timeline</h3>
+                  <ol class="timeline"><li><time>2026-08-19T15:27:00Z</time><div><strong>First Response</strong><p>Verified the error from a separate network and recorded the response path without repeatedly refreshing the service.</p><small>service-desk-03</small></div></li><li><time>2026-08-19T15:34:00Z</time><div><strong>Escalated</strong><p>Proxy health was normal but the synthetic upstream health check failed, so the case moved to Application Support.</p><small>service-desk-03</small></div></li></ol>
+                </section>
+              </div>
+            </details>
+            <details class="ticket-detail" id="SUP-107">
+              <summary>
+                <span><b>SUP-107</b> External display not detected through a dock</span>
+                <span class="summary-meta"><strong class="priority p4">P4</strong> Endpoint Support</span>
+              </summary>
+              <div class="detail-grid">
+                <section>
+                  <h3>Triage decision</h3>
+                  <ul><li>Matrix result: single_user impact + low urgency = P4.</li><li>Category endpoint routes to Endpoint Support.</li><li>Matched 1 knowledge article(s) using visible ticket terms.</li></ul>
+                  <h3>Knowledge matches</h3>
+                  <ul class="knowledge-list"><li><code>KB-END-002</code> Dock and display isolation <small>dock, display not detected, display works elsewhere</small></li></ul>
+                </section>
+                <section>
+                  <h3>Audit timeline</h3>
+                  <ol class="timeline"><li><time>2026-08-18T15:00:00Z</time><div><strong>First Response</strong><p>Confirmed the display and cable work on another device before changing dock firmware.</p><small>service-desk-02</small></div></li><li><time>2026-08-18T19:30:00Z</time><div><strong>Resolved</strong><p>Applied the approved dock firmware update and verified charging, display detection, and wake behavior.</p><small>endpoint-queue-01</small></div></li></ol>
+                </section>
+              </div>
+            </details>
+            <details class="ticket-detail" id="SUP-108">
+              <summary>
+                <span><b>SUP-108</b> Unfamiliar successful sign-in notification</span>
+                <span class="summary-meta"><strong class="priority p2">P2</strong> Security Operations</span>
+              </summary>
+              <div class="detail-grid">
+                <section>
+                  <h3>Triage decision</h3>
+                  <ul><li>Matrix result: single_user impact + normal urgency = P3.</li><li>Security flag suspicious_login requires P2; priority changed from P3 to P2.</li><li>Category security routes to Security Operations.</li><li>Matched 1 knowledge article(s) using visible ticket terms.</li></ul>
+                  <h3>Knowledge matches</h3>
+                  <ul class="knowledge-list"><li><code>KB-SEC-001</code> Suspected phishing containment <small>unfamiliar sign-in, unknown device</small></li></ul>
+                </section>
+                <section>
+                  <h3>Audit timeline</h3>
+                  <ol class="timeline"><li><time>2026-08-19T15:40:00Z</time><div><strong>First Response</strong><p>Verified the reporter and began the suspicious-login containment checklist.</p><small>service-desk-01</small></div></li><li><time>2026-08-19T15:48:00Z</time><div><strong>Escalated</strong><p>Routed the evidence to Security Operations for session review and containment.</p><small>service-desk-01</small></div></li></ol>
+                </section>
+              </div>
+            </details></div>
+
+    <section class="diagnostics">
+      <div class="section-heading">
+        <h2>Diagnostic evidence</h2>
+        <p>Each session stops when evidence is missing or a safety boundary requires escalation. Recorded observations stay separate from instructions.</p>
+      </div>
+      
+            <article class="diagnostic-row">
+              <div><code>DS-001</code><h3>PB-SEC-PHISH</h3><p>SUP-101</p></div>
+              <span class="state bad">Escalated</span>
+              <p>The link was opened; escalate for endpoint and session review.</p>
+            </article>
+            <article class="diagnostic-row">
+              <div><code>DS-002</code><h3>PB-NET-WIFI</h3><p>SUP-102</p></div>
+              <span class="state warn">Needs Attention</span>
+              <p>Name resolution failed; preserve the resolver assignment and continue with direct-IP evidence.</p>
+            </article>
+            <article class="diagnostic-row">
+              <div><code>DS-003</code><h3>PB-END-DISK</h3><p>SUP-103</p></div>
+              <span class="state neutral">Incomplete</span>
+              <p>Confirm a current recoverable backup or an approved alternative before deleting user data.</p>
+            </article>
+            <article class="diagnostic-row">
+              <div><code>DS-004</code><h3>PB-ID-LOCKOUT</h3><p>SUP-104</p></div>
+              <span class="state good">Completed</span>
+              <p>All recorded checks matched the expected evidence.</p>
+            </article>
+            <article class="diagnostic-row">
+              <div><code>DS-005</code><h3>PB-APP-502</h3><p>SUP-106</p></div>
+              <span class="state bad">Escalated</span>
+              <p>The proxy is reachable but the upstream is unhealthy; escalate to the owning application team.</p>
+            </article>
+            <article class="diagnostic-row">
+              <div><code>DS-006</code><h3>PB-END-DOCK</h3><p>SUP-107</p></div>
+              <span class="state good">Completed</span>
+              <p>All recorded checks matched the expected evidence.</p>
+            </article>
+    </section>
+    <footer>Generated offline from synthetic tickets, policies, knowledge articles, playbooks, and observations. No customer or employer records are included.</footer>
+  </main>
+</body>
+</html>
