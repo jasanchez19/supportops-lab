@@ -68,6 +68,7 @@ class DiagnosticSession:
     ticket_id: str
     playbook_id: str
     started_at: datetime
+    recorded_at: datetime
     observations: Mapping[str, Any]
 
 
@@ -130,4 +131,3 @@ class DiagnosticResult:
     escalation_required: bool
     checks: Tuple[Mapping[str, Any], ...]
     next_action: Optional[str]
-

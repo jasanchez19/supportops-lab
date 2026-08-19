@@ -99,13 +99,25 @@ def _state_label(state: str) -> str:
 
 
 def _status_class(state: str) -> str:
-    if state in {"met", "within_target", "completed", "resolved"}:
+    if state in {"met", "within_target", "completed", "resolved", "passed"}:
         return "good"
     if state in {"at_risk", "needs_attention", "waiting", "in_progress"}:
         return "warn"
     if state in {"breached", "escalated", "failed"}:
         return "bad"
     return "neutral"
+
+
+def _evidence_value(value: Any) -> str:
+    if value is None:
+        return "Not recorded"
+    if isinstance(value, bool):
+        return "True" if value else "False"
+    return str(value)
+
+
+def _filter_options(values: Iterable[str]) -> str:
+    return "".join(f'<option value="{_e(value)}">{_e(_state_label(value))}</option>' for value in values)
 
 
 def _distribution_items(distribution: Dict[str, int]) -> str:
@@ -121,10 +133,23 @@ def _ticket_rows(tickets: List[Dict[str, Any]]) -> str:
         response = ticket["sla"]["response"]["state"]
         resolution = ticket["sla"]["resolution"]["state"]
         knowledge = ticket["knowledge_matches"][0]["article_id"] if ticket["knowledge_matches"] else "Manual review"
+        search_text = " ".join(
+            (
+                ticket["id"],
+                ticket["title"],
+                ticket["queue"],
+                ticket["category"],
+                *ticket["symptoms"],
+            )
+        ).lower()
         rows.append(
             "".join(
                 [
-                    '<tr>',
+                    (
+                        f'<tr data-ticket-id="{_e(ticket["id"])}" data-search="{_e(search_text)}" '
+                        f'data-priority="{_e(ticket["priority"])}" data-status="{_e(ticket["status"])}" '
+                        f'data-queue="{_e(ticket["queue"])}" data-sla="{_e(response)} {_e(resolution)}">'
+                    ),
                     f'<td data-label="Ticket"><div class="ticket-cell"><a href="#{_e(ticket["id"])}">{_e(ticket["id"])}</a><span>{_e(ticket["title"])}</span></div></td>',
                     f'<td data-label="Priority"><strong class="priority {_e(ticket["priority"].lower())}">{_e(ticket["priority"])}</strong></td>',
                     f'<td data-label="Queue">{_e(ticket["queue"])}</td>',
@@ -152,7 +177,7 @@ def _ticket_details(tickets: List[Dict[str, Any]]) -> str:
         ) or "<li>No deterministic match; assign manual investigation.</li>"
         blocks.append(
             f'''
-            <details class="ticket-detail" id="{_e(ticket['id'])}">
+            <details class="ticket-detail" id="{_e(ticket['id'])}" data-ticket-detail="{_e(ticket['id'])}">
               <summary>
                 <span><b>{_e(ticket['id'])}</b> {_e(ticket['title'])}</span>
                 <span class="summary-meta"><strong class="priority {_e(ticket['priority'].lower())}">{_e(ticket['priority'])}</strong> {_e(ticket['queue'])}</span>
@@ -177,19 +202,49 @@ def _ticket_details(tickets: List[Dict[str, Any]]) -> str:
 def _diagnostic_rows(diagnostics: List[Dict[str, Any]]) -> str:
     rows = []
     for item in diagnostics:
+        checks = "".join(
+            f'''
+            <li>
+              <div class="check-heading">
+                <div><code>{_e(check['check_id'])}</code><h4>{_e(check['title'])}</h4></div>
+                <span class="state {_status_class(check['status'])}">{_e(_state_label(check['status']))}</span>
+              </div>
+              <p>{_e(check['instruction'])}</p>
+              <dl>
+                <div><dt>Observed</dt><dd>{_e(_evidence_value(check['observed']))}</dd></div>
+                <div><dt>Expected</dt><dd>{_e(_evidence_value(check['expected']))}</dd></div>
+                <div><dt>Failure action</dt><dd>{_e(_state_label(check['failure_action']))}</dd></div>
+              </dl>
+              <small>{_e(check['note'])}</small>
+            </li>'''
+            for check in item["checks"]
+        )
         rows.append(
             f'''
-            <article class="diagnostic-row">
-              <div><code>{_e(item['session_id'])}</code><h3>{_e(item['playbook_id'])}</h3><p>{_e(item['ticket_id'])}</p></div>
-              <span class="state {_status_class(item['status'])}">{_e(_state_label(item['status']))}</span>
-              <p>{_e(item['next_action'] or 'All recorded checks matched the expected evidence.')}</p>
-            </article>'''
+            <details class="diagnostic-row" id="{_e(item['session_id'])}">
+              <summary>
+                <div><code>{_e(item['session_id'])}</code><h3>{_e(item['playbook_title'])}</h3><p>{_e(item['ticket_id'])} · {_e(item['recorded_at'])}</p></div>
+                <span class="state {_status_class(item['status'])}">{_e(_state_label(item['status']))}</span>
+                <p>{_e(item['next_action'] or 'All recorded checks matched the expected evidence.')}</p>
+              </summary>
+              <ol class="check-list">{checks}</ol>
+            </details>'''
         )
     return "".join(rows)
 
 
 def render_html(report: Dict[str, Any]) -> str:
     summary = report["summary"]
+    priorities = sorted(summary["priority_distribution"])
+    queues = sorted(summary["queue_distribution"])
+    statuses = sorted(summary["status_distribution"])
+    sla_states = sorted(
+        {
+            target["state"]
+            for ticket in report["tickets"]
+            for target in ticket["sla"].values()
+        }
+    )
     attention = summary["response_sla_breaches"] + summary["resolution_sla_breaches"] + summary["tickets_at_risk"]
     escalation_count = summary["diagnostic_escalations"]
     escalation_phrase = (
@@ -206,6 +261,10 @@ def render_html(report: Dict[str, Any]) -> str:
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore a synthetic service-desk operations report with explainable triage, SLA state, audit timelines, and bounded diagnostic evidence.">
+  <meta property="og:title" content="SupportOps Lab report">
+  <meta property="og:description" content="Explainable triage, SLA analysis, and diagnostic evidence from a privacy-safe synthetic service desk.">
+  <meta property="og:image" content="https://jasanchez19.github.io/supportops-lab/supportops-social-preview.png">
   <meta name="color-scheme" content="light">
   <title>SupportOps Lab report</title>
   <style>
@@ -230,6 +289,10 @@ def render_html(report: Dict[str, Any]) -> str:
     * {{ box-sizing: border-box; }}
     html {{ scroll-behavior: smooth; }}
     body {{ margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.55 "Avenir Next", Avenir, "Segoe UI", sans-serif; }}
+    [hidden] {{ display: none !important; }}
+    .sr-only {{ position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }}
+    .skip-link {{ position: fixed; z-index: 10; top: 12px; left: 12px; padding: 10px 14px; color: white; background: var(--navy); transform: translateY(-160%); }}
+    .skip-link:focus {{ transform: translateY(0); }}
     ::selection {{ background: var(--cyan); color: var(--navy); }}
     :focus-visible {{ outline: 3px solid var(--focus); outline-offset: 3px; }}
     a {{ color: var(--blue); text-decoration-thickness: .08em; text-underline-offset: .18em; }}
@@ -250,6 +313,15 @@ def render_html(report: Dict[str, Any]) -> str:
     .section-heading p {{ margin: 0; max-width: 65ch; color: var(--muted); }}
     .distribution {{ padding: 16px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 10px 28px; color: var(--muted); }}
     .distribution-item b {{ color: var(--ink); font-variant-numeric: tabular-nums; }}
+    .queue-tools {{ margin: 22px 0; padding: 20px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }}
+    .filter-grid {{ display: grid; grid-template-columns: minmax(220px, 1.6fr) repeat(4, minmax(130px, 1fr)) auto; gap: 12px; align-items: end; }}
+    .filter-grid label {{ display: grid; gap: 6px; color: var(--muted); font-size: .78rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }}
+    .filter-grid input, .filter-grid select, .filter-grid button {{ min-height: 44px; border: 1px solid #9eabb5; border-radius: 0; color: var(--ink); background: var(--surface); font: inherit; }}
+    .filter-grid input, .filter-grid select {{ width: 100%; padding: 9px 11px; }}
+    .filter-grid button {{ padding: 9px 16px; color: white; border-color: var(--navy); background: var(--navy); cursor: pointer; }}
+    .filter-grid button:hover {{ background: var(--blue); }}
+    .filter-result {{ margin: 12px 0 0; color: var(--muted); font-variant-numeric: tabular-nums; }}
+    .empty-state {{ padding: 26px; border: 1px solid var(--line); background: var(--surface); }}
     .table-wrap {{ overflow-x: auto; background: var(--surface); box-shadow: var(--shadow); }}
     table {{ width: 100%; border-collapse: collapse; min-width: 880px; }}
     th {{ padding: 14px 16px; text-align: left; color: #d7e6ef; background: var(--navy); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; }}
@@ -283,10 +355,25 @@ def render_html(report: Dict[str, Any]) -> str:
     .diagnostics {{ background: var(--navy); color: #f7fbff; margin: 74px calc(50% - 50vw) 0; padding: 62px max(20px, calc((100vw - 1180px) / 2)); }}
     .diagnostics .section-heading {{ margin-top: 0; }}
     .diagnostics .section-heading p {{ color: #c4d8e4; }}
-    .diagnostic-row {{ display: grid; grid-template-columns: 1fr auto 1.2fr; gap: 28px; align-items: center; padding: 22px 0; border-top: 1px solid #44647d; }}
+    .diagnostic-row {{ border-top: 1px solid #44647d; }}
     .diagnostic-row:last-child {{ border-bottom: 1px solid #44647d; }}
+    .diagnostic-row > summary {{ display: grid; grid-template-columns: 1fr auto 1.2fr; gap: 28px; align-items: center; padding: 22px 0; cursor: pointer; list-style: none; }}
+    .diagnostic-row > summary::-webkit-details-marker {{ display: none; }}
+    .diagnostic-row > summary > div::before {{ content: "+"; display: inline-block; width: 1.4rem; color: #9bdad6; font-size: 1.2rem; }}
+    .diagnostic-row[open] > summary > div::before {{ content: "−"; }}
     .diagnostic-row h3 {{ margin: 7px 0 2px; }} .diagnostic-row p {{ margin: 0; color: #c4d8e4; }}
     .diagnostic-row code {{ color: #cdeeed; background: #173b55; }}
+    .check-list {{ margin: 0 0 30px; padding: 0 0 0 30px; }}
+    .check-list > li {{ padding: 20px 0; border-top: 1px solid #44647d; }}
+    .check-heading {{ display: flex; justify-content: space-between; gap: 24px; align-items: center; }}
+    .check-heading > div {{ display: flex; gap: 12px; align-items: baseline; }}
+    .check-heading h4 {{ margin: 0; font-size: 1rem; }}
+    .check-list > li > p {{ margin: 10px 0; max-width: 75ch; }}
+    .check-list dl {{ display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 12px 0; }}
+    .check-list dl div {{ display: flex; gap: 8px; }}
+    .check-list dt {{ color: #9fb8c8; }}
+    .check-list dd {{ margin: 0; font-weight: 700; }}
+    .check-list small {{ color: #c4d8e4; }}
     footer {{ padding: 38px 0 58px; color: var(--muted); font-size: .9rem; }}
     @media (max-width: 760px) {{
       .topbar-inner, .section-heading {{ grid-template-columns: 1fr; gap: 24px; }}
@@ -294,6 +381,8 @@ def render_html(report: Dict[str, Any]) -> str:
       h1 {{ font-size: clamp(2.8rem, 16vw, 4.4rem); }}
       .status-band {{ align-items: flex-start; flex-direction: column; }}
       .status-band small {{ text-align: left; }}
+      .filter-grid {{ grid-template-columns: 1fr 1fr; }}
+      .filter-grid label:first-child, .filter-grid button {{ grid-column: 1 / -1; }}
       .table-wrap {{ overflow: visible; box-shadow: none; }}
       table, tbody, tr, td {{ display: block; min-width: 0; }}
       thead {{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }}
@@ -306,12 +395,15 @@ def render_html(report: Dict[str, Any]) -> str:
       .summary-meta {{ padding-left: 1.5rem; }}
       .detail-grid {{ grid-template-columns: 1fr; gap: 12px; padding-left: 0; }}
       .timeline li {{ grid-template-columns: 1fr; gap: 5px; }}
-      .diagnostic-row {{ grid-template-columns: 1fr; gap: 12px; }}
+      .diagnostic-row > summary {{ grid-template-columns: 1fr; gap: 12px; }}
+      .check-list {{ padding-left: 20px; }}
+      .check-heading {{ align-items: flex-start; }}
     }}
     @media (prefers-reduced-motion: reduce) {{ html {{ scroll-behavior: auto; }} }}
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#report-main">Skip to report</a>
   <header class="topbar">
     <div class="topbar-inner">
       <div>
@@ -321,7 +413,7 @@ def render_html(report: Dict[str, Any]) -> str:
       <p class="asof"><strong>Synthetic operations snapshot</strong>Fixed at {_e(report['metadata']['generated_as_of'])}<br>Elapsed clock-hour SLA policy</p>
     </div>
   </header>
-  <main>
+  <main id="report-main">
     <section class="status-band" aria-label="Current operating status">
       <p>{_e(status_sentence)}</p>
       <small>{_e(summary['triage_accuracy_percent'])}% agreement with the seeded triage expectations.</small>
@@ -332,12 +424,26 @@ def render_html(report: Dict[str, Any]) -> str:
       <p>The table keeps the operating decision and its evidence together: assigned priority, owning queue, SLA state, and the first matching knowledge article.</p>
     </div>
     <div class="distribution" aria-label="Priority distribution">{_distribution_items(summary['priority_distribution'])}</div>
+    <section class="queue-tools" aria-label="Filter ticket queue">
+      <div class="filter-grid">
+        <label for="queue-search">Search tickets<input id="queue-search" type="search" placeholder="ID, issue, symptom, or queue" autocomplete="off"></label>
+        <label for="priority-filter">Priority<select id="priority-filter"><option value="">All priorities</option>{_filter_options(priorities)}</select></label>
+        <label for="status-filter">Status<select id="status-filter"><option value="">All statuses</option>{_filter_options(statuses)}</select></label>
+        <label for="queue-filter">Queue<select id="queue-filter"><option value="">All queues</option>{_filter_options(queues)}</select></label>
+        <label for="sla-filter">SLA state<select id="sla-filter"><option value="">All SLA states</option>{_filter_options(sla_states)}</select></label>
+        <button id="clear-filters" type="button">Clear filters</button>
+      </div>
+      <p class="filter-result" id="queue-result" aria-live="polite">{summary['ticket_count']} tickets shown.</p>
+      <noscript><p class="filter-result">Filtering requires JavaScript; the complete queue remains visible.</p></noscript>
+    </section>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Ticket</th><th>Priority</th><th>Queue</th><th>Response</th><th>Resolution</th><th>Knowledge</th></tr></thead>
+        <caption class="sr-only">Synthetic support ticket queue with priority, ownership, SLA state, and knowledge match</caption>
+        <thead><tr><th scope="col">Ticket</th><th scope="col">Priority</th><th scope="col">Queue</th><th scope="col">Response</th><th scope="col">Resolution</th><th scope="col">Knowledge</th></tr></thead>
         <tbody>{_ticket_rows(report['tickets'])}</tbody>
       </table>
     </div>
+    <p class="empty-state" id="queue-empty" hidden>No tickets match these filters. Clear one or more filters to restore the queue.</p>
 
     <div class="section-heading">
       <h2>Decision record</h2>
@@ -354,6 +460,54 @@ def render_html(report: Dict[str, Any]) -> str:
     </section>
     <footer>Generated offline from synthetic tickets, policies, knowledge articles, playbooks, and observations. No customer or employer records are included.</footer>
   </main>
+  <script>
+    (() => {{
+      const search = document.querySelector('#queue-search');
+      const priority = document.querySelector('#priority-filter');
+      const status = document.querySelector('#status-filter');
+      const queue = document.querySelector('#queue-filter');
+      const sla = document.querySelector('#sla-filter');
+      const clear = document.querySelector('#clear-filters');
+      const result = document.querySelector('#queue-result');
+      const empty = document.querySelector('#queue-empty');
+      const rows = [...document.querySelectorAll('tbody tr[data-ticket-id]')];
+      const details = new Map(
+        [...document.querySelectorAll('[data-ticket-detail]')].map((item) => [item.dataset.ticketDetail, item])
+      );
+
+      function applyFilters() {{
+        const query = search.value.trim().toLowerCase();
+        let visible = 0;
+        for (const row of rows) {{
+          const matches =
+            (!query || row.dataset.search.includes(query)) &&
+            (!priority.value || row.dataset.priority === priority.value) &&
+            (!status.value || row.dataset.status === status.value) &&
+            (!queue.value || row.dataset.queue === queue.value) &&
+            (!sla.value || row.dataset.sla.split(' ').includes(sla.value));
+          row.hidden = !matches;
+          const detail = details.get(row.dataset.ticketId);
+          if (detail) detail.hidden = !matches;
+          if (matches) visible += 1;
+        }}
+        result.textContent = `${{visible}} ticket${{visible === 1 ? '' : 's'}} shown.`;
+        empty.hidden = visible !== 0;
+      }}
+
+      for (const control of [search, priority, status, queue, sla]) {{
+        control.addEventListener(control === search ? 'input' : 'change', applyFilters);
+      }}
+      clear.addEventListener('click', () => {{
+        search.value = '';
+        priority.value = '';
+        status.value = '';
+        queue.value = '';
+        sla.value = '';
+        applyFilters();
+        search.focus();
+      }});
+    }})();
+  </script>
 </body>
 </html>
 '''

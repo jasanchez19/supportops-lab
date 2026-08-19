@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "report": "reports/support-report.html",
+  "reportSha256": "84a7eacec85d2417b776ed8f17217569b9180a184955b4b334eb125171ef4354",
+  "images": {
+    "docs/images/support-report-desktop-overview.png": "8a220277d913cd85307209a9c8fd895d4305ebad48b5a7e32463116fe0a0de8a",
+    "docs/images/support-report-desktop.png": "b58d03a3458c6d51b416a70afa02b6378cd8ccef596aa8c73dcfd816124bb0f1",
+    "docs/images/support-report-diagnostics.png": "9edc219eb3c100d16bb329f0456ee2a99633b69f7a31c972bb86dc3f77c8bfe9",
+    "docs/images/support-report-mobile-overview.png": "d6c582be8efb3feb90a230d15f056a4a0749c8923a54e5bafec7cf98406825e6",
+    "docs/images/support-report-mobile.png": "32a8e622d06421f76128a96ff9b1c4edcdcd9eda3e602c661928c216d3830486",
+    "docs/images/supportops-social-preview.png": "ac90586c9c58cba0bf3b50eb336b12f7ae3496c5e12dc50e01da38ab21defc42"
+  }
+}

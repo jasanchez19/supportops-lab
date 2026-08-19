@@ -1,5 +1,7 @@
 from datetime import datetime, timezone
 
+import pytest
+
 from supportops_lab.sla import evaluate_sla
 from supportops_lab.triage import triage_ticket
 
@@ -34,3 +36,18 @@ def test_open_ticket_becomes_at_risk_at_seventy_five_percent(workspace):
     assert result.resolution["state"] == "at_risk"
     assert result.resolution["utilization_percent"] == 79.2
 
+
+def test_future_resolution_is_not_visible_in_historical_snapshot(workspace):
+    as_of = datetime(2026, 8, 18, 13, 0, tzinfo=timezone.utc)
+
+    result = _sla(workspace, "SUP-107", as_of)
+
+    assert result.resolution["completed_at"] is None
+    assert result.resolution["state"] == "within_target"
+
+
+def test_rejects_snapshot_before_ticket_creation(workspace):
+    as_of = datetime(2026, 8, 18, 11, 59, tzinfo=timezone.utc)
+
+    with pytest.raises(ValueError, match="cannot predate ticket creation"):
+        _sla(workspace, "SUP-107", as_of)

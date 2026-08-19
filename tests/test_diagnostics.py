@@ -33,3 +33,9 @@ def test_complete_lockout_workflow_passes(workspace):
     assert all(check["status"] == "passed" for check in result.checks)
     assert result.next_action is None
 
+
+def test_check_results_preserve_failure_actions(workspace):
+    result = _run(workspace, "DS-002")
+
+    dns_check = next(check for check in result.checks if check["check_id"] == "dns-state")
+    assert dns_check["failure_action"] == "continue"

@@ -3,6 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore a synthetic service-desk operations report with explainable triage, SLA state, audit timelines, and bounded diagnostic evidence.">
+  <meta property="og:title" content="SupportOps Lab report">
+  <meta property="og:description" content="Explainable triage, SLA analysis, and diagnostic evidence from a privacy-safe synthetic service desk.">
+  <meta property="og:image" content="https://jasanchez19.github.io/supportops-lab/supportops-social-preview.png">
   <meta name="color-scheme" content="light">
   <title>SupportOps Lab report</title>
   <style>
@@ -27,6 +31,10 @@
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.55 "Avenir Next", Avenir, "Segoe UI", sans-serif; }
+    [hidden] { display: none !important; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    .skip-link { position: fixed; z-index: 10; top: 12px; left: 12px; padding: 10px 14px; color: white; background: var(--navy); transform: translateY(-160%); }
+    .skip-link:focus { transform: translateY(0); }
     ::selection { background: var(--cyan); color: var(--navy); }
     :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
     a { color: var(--blue); text-decoration-thickness: .08em; text-underline-offset: .18em; }
@@ -47,6 +55,15 @@
     .section-heading p { margin: 0; max-width: 65ch; color: var(--muted); }
     .distribution { padding: 16px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 10px 28px; color: var(--muted); }
     .distribution-item b { color: var(--ink); font-variant-numeric: tabular-nums; }
+    .queue-tools { margin: 22px 0; padding: 20px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .filter-grid { display: grid; grid-template-columns: minmax(220px, 1.6fr) repeat(4, minmax(130px, 1fr)) auto; gap: 12px; align-items: end; }
+    .filter-grid label { display: grid; gap: 6px; color: var(--muted); font-size: .78rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+    .filter-grid input, .filter-grid select, .filter-grid button { min-height: 44px; border: 1px solid #9eabb5; border-radius: 0; color: var(--ink); background: var(--surface); font: inherit; }
+    .filter-grid input, .filter-grid select { width: 100%; padding: 9px 11px; }
+    .filter-grid button { padding: 9px 16px; color: white; border-color: var(--navy); background: var(--navy); cursor: pointer; }
+    .filter-grid button:hover { background: var(--blue); }
+    .filter-result { margin: 12px 0 0; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .empty-state { padding: 26px; border: 1px solid var(--line); background: var(--surface); }
     .table-wrap { overflow-x: auto; background: var(--surface); box-shadow: var(--shadow); }
     table { width: 100%; border-collapse: collapse; min-width: 880px; }
     th { padding: 14px 16px; text-align: left; color: #d7e6ef; background: var(--navy); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; }
@@ -80,10 +97,25 @@
     .diagnostics { background: var(--navy); color: #f7fbff; margin: 74px calc(50% - 50vw) 0; padding: 62px max(20px, calc((100vw - 1180px) / 2)); }
     .diagnostics .section-heading { margin-top: 0; }
     .diagnostics .section-heading p { color: #c4d8e4; }
-    .diagnostic-row { display: grid; grid-template-columns: 1fr auto 1.2fr; gap: 28px; align-items: center; padding: 22px 0; border-top: 1px solid #44647d; }
+    .diagnostic-row { border-top: 1px solid #44647d; }
     .diagnostic-row:last-child { border-bottom: 1px solid #44647d; }
+    .diagnostic-row > summary { display: grid; grid-template-columns: 1fr auto 1.2fr; gap: 28px; align-items: center; padding: 22px 0; cursor: pointer; list-style: none; }
+    .diagnostic-row > summary::-webkit-details-marker { display: none; }
+    .diagnostic-row > summary > div::before { content: "+"; display: inline-block; width: 1.4rem; color: #9bdad6; font-size: 1.2rem; }
+    .diagnostic-row[open] > summary > div::before { content: "−"; }
     .diagnostic-row h3 { margin: 7px 0 2px; } .diagnostic-row p { margin: 0; color: #c4d8e4; }
     .diagnostic-row code { color: #cdeeed; background: #173b55; }
+    .check-list { margin: 0 0 30px; padding: 0 0 0 30px; }
+    .check-list > li { padding: 20px 0; border-top: 1px solid #44647d; }
+    .check-heading { display: flex; justify-content: space-between; gap: 24px; align-items: center; }
+    .check-heading > div { display: flex; gap: 12px; align-items: baseline; }
+    .check-heading h4 { margin: 0; font-size: 1rem; }
+    .check-list > li > p { margin: 10px 0; max-width: 75ch; }
+    .check-list dl { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 12px 0; }
+    .check-list dl div { display: flex; gap: 8px; }
+    .check-list dt { color: #9fb8c8; }
+    .check-list dd { margin: 0; font-weight: 700; }
+    .check-list small { color: #c4d8e4; }
     footer { padding: 38px 0 58px; color: var(--muted); font-size: .9rem; }
     @media (max-width: 760px) {
       .topbar-inner, .section-heading { grid-template-columns: 1fr; gap: 24px; }
@@ -91,6 +123,8 @@
       h1 { font-size: clamp(2.8rem, 16vw, 4.4rem); }
       .status-band { align-items: flex-start; flex-direction: column; }
       .status-band small { text-align: left; }
+      .filter-grid { grid-template-columns: 1fr 1fr; }
+      .filter-grid label:first-child, .filter-grid button { grid-column: 1 / -1; }
       .table-wrap { overflow: visible; box-shadow: none; }
       table, tbody, tr, td { display: block; min-width: 0; }
       thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -103,12 +137,15 @@
       .summary-meta { padding-left: 1.5rem; }
       .detail-grid { grid-template-columns: 1fr; gap: 12px; padding-left: 0; }
       .timeline li { grid-template-columns: 1fr; gap: 5px; }
-      .diagnostic-row { grid-template-columns: 1fr; gap: 12px; }
+      .diagnostic-row > summary { grid-template-columns: 1fr; gap: 12px; }
+      .check-list { padding-left: 20px; }
+      .check-heading { align-items: flex-start; }
     }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#report-main">Skip to report</a>
   <header class="topbar">
     <div class="topbar-inner">
       <div>
@@ -118,7 +155,7 @@
       <p class="asof"><strong>Synthetic operations snapshot</strong>Fixed at 2026-08-19T16:00:00Z<br>Elapsed clock-hour SLA policy</p>
     </div>
   </header>
-  <main>
+  <main id="report-main">
     <section class="status-band" aria-label="Current operating status">
       <p>5 open tickets. 4 SLA signals need attention. 2 diagnostic sessions require escalation.</p>
       <small>100.0% agreement with the seeded triage expectations.</small>
@@ -129,19 +166,33 @@
       <p>The table keeps the operating decision and its evidence together: assigned priority, owning queue, SLA state, and the first matching knowledge article.</p>
     </div>
     <div class="distribution" aria-label="Priority distribution"><span class="distribution-item"><b>2</b> P1</span><span class="distribution-item"><b>4</b> P2</span><span class="distribution-item"><b>1</b> P3</span><span class="distribution-item"><b>1</b> P4</span></div>
+    <section class="queue-tools" aria-label="Filter ticket queue">
+      <div class="filter-grid">
+        <label for="queue-search">Search tickets<input id="queue-search" type="search" placeholder="ID, issue, symptom, or queue" autocomplete="off"></label>
+        <label for="priority-filter">Priority<select id="priority-filter"><option value="">All priorities</option><option value="P1">P1</option><option value="P2">P2</option><option value="P3">P3</option><option value="P4">P4</option></select></label>
+        <label for="status-filter">Status<select id="status-filter"><option value="">All statuses</option><option value="in_progress">In Progress</option><option value="resolved">Resolved</option><option value="waiting">Waiting</option></select></label>
+        <label for="queue-filter">Queue<select id="queue-filter"><option value="">All queues</option><option value="Application Support">Application Support</option><option value="Endpoint Support">Endpoint Support</option><option value="Identity &amp; Access">Identity &amp; Access</option><option value="Network Operations">Network Operations</option><option value="Security Operations">Security Operations</option><option value="Workplace Applications">Workplace Applications</option></select></label>
+        <label for="sla-filter">SLA state<select id="sla-filter"><option value="">All SLA states</option><option value="breached">Breached</option><option value="met">Met</option><option value="within_target">Within Target</option></select></label>
+        <button id="clear-filters" type="button">Clear filters</button>
+      </div>
+      <p class="filter-result" id="queue-result" aria-live="polite">8 tickets shown.</p>
+      <noscript><p class="filter-result">Filtering requires JavaScript; the complete queue remains visible.</p></noscript>
+    </section>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Ticket</th><th>Priority</th><th>Queue</th><th>Response</th><th>Resolution</th><th>Knowledge</th></tr></thead>
-        <tbody><tr><td data-label="Ticket"><div class="ticket-cell"><a href="#SUP-101">SUP-101</a><span>Suspicious sign-in page opened from a message</span></div></td><td data-label="Priority"><strong class="priority p1">P1</strong></td><td data-label="Queue">Security Operations</td><td data-label="Response"><span class="state good">Met</span></td><td data-label="Resolution"><span class="state bad">Breached</span></td><td data-label="Knowledge"><code>KB-SEC-001</code></td></tr><tr><td data-label="Ticket"><div class="ticket-cell"><a href="#SUP-102">SUP-102</a><span>Design team loses access to office wireless</span></div></td><td data-label="Priority"><strong class="priority p2">P2</strong></td><td data-label="Queue">Network Operations</td><td data-label="Response"><span class="state good">Met</span></td><td data-label="Resolution"><span class="state good">Met</span></td><td data-label="Knowledge"><code>KB-NET-001</code></td></tr><tr><td data-label="Ticket"><div class="ticket-cell"><a href="#SUP-103">SUP-103</a><span>Laptop reports critically low disk space</span></div></td><td data-label="Priority"><strong class="priority p3">P3</strong></td><td data-label="Queue">Endpoint Support</td><td data-label="Response"><span class="state bad">Breached</span></td><td data-label="Resolution"><span class="state good">Within Target</span></td><td data-label="Knowledge"><code>KB-END-001</code></td></tr><tr><td data-label="Ticket"><div class="ticket-cell"><a href="#SUP-104">SUP-104</a><span>Account locked after repeated password attempts</span></div></td><td data-label="Priority"><strong class="priority p2">P2</strong></td><td data-label="Queue">Identity &amp; Access</td><td data-label="Response"><span class="state good">Met</span></td><td data-label="Resolution"><span class="state good">Met</span></td><td data-label="Knowledge"><code>KB-ID-001</code></td></tr><tr><td data-label="Ticket"><div class="ticket-cell"><a href="#SUP-105">SUP-105</a><span>Finance group cannot edit a shared workspace</span></div></td><td data-label="Priority"><strong class="priority p2">P2</strong></td><td data-label="Queue">Workplace Applications</td><td data-label="Response"><span class="state bad">Breached</span></td><td data-label="Resolution"><span class="state bad">Breached</span></td><td data-label="Knowledge"><code>KB-COL-001</code></td></tr><tr><td data-label="Ticket"><div class="ticket-cell"><a href="#SUP-106">SUP-106</a><span>Customer portal returns HTTP 502 for all users</span></div></td><td data-label="Priority"><strong class="priority p1">P1</strong></td><td data-label="Queue">Application Support</td><td data-label="Response"><span class="state good">Met</span></td><td data-label="Resolution"><span class="state good">Within Target</span></td><td data-label="Knowledge"><code>KB-APP-001</code></td></tr><tr><td data-label="Ticket"><div class="ticket-cell"><a href="#SUP-107">SUP-107</a><span>External display not detected through a dock</span></div></td><td data-label="Priority"><strong class="priority p4">P4</strong></td><td data-label="Queue">Endpoint Support</td><td data-label="Response"><span class="state good">Met</span></td><td data-label="Resolution"><span class="state good">Met</span></td><td data-label="Knowledge"><code>KB-END-002</code></td></tr><tr><td data-label="Ticket"><div class="ticket-cell"><a href="#SUP-108">SUP-108</a><span>Unfamiliar successful sign-in notification</span></div></td><td data-label="Priority"><strong class="priority p2">P2</strong></td><td data-label="Queue">Security Operations</td><td data-label="Response"><span class="state good">Met</span></td><td data-label="Resolution"><span class="state good">Within Target</span></td><td data-label="Knowledge"><code>KB-SEC-001</code></td></tr></tbody>
+        <caption class="sr-only">Synthetic support ticket queue with priority, ownership, SLA state, and knowledge match</caption>
+        <thead><tr><th scope="col">Ticket</th><th scope="col">Priority</th><th scope="col">Queue</th><th scope="col">Response</th><th scope="col">Resolution</th><th scope="col">Knowledge</th></tr></thead>
+        <tbody><tr data-ticket-id="SUP-101" data-search="sup-101 suspicious sign-in page opened from a message security operations security unexpected sign-in link credentials entered unfamiliar sender" data-priority="P1" data-status="in_progress" data-queue="Security Operations" data-sla="met breached"><td data-label="Ticket"><div class="ticket-cell"><a href="#SUP-101">SUP-101</a><span>Suspicious sign-in page opened from a message</span></div></td><td data-label="Priority"><strong class="priority p1">P1</strong></td><td data-label="Queue">Security Operations</td><td data-label="Response"><span class="state good">Met</span></td><td data-label="Resolution"><span class="state bad">Breached</span></td><td data-label="Knowledge"><code>KB-SEC-001</code></td></tr><tr data-ticket-id="SUP-102" data-search="sup-102 design team loses access to office wireless network operations network wireless connected dns does not resolve wired connection works" data-priority="P2" data-status="resolved" data-queue="Network Operations" data-sla="met met"><td data-label="Ticket"><div class="ticket-cell"><a href="#SUP-102">SUP-102</a><span>Design team loses access to office wireless</span></div></td><td data-label="Priority"><strong class="priority p2">P2</strong></td><td data-label="Queue">Network Operations</td><td data-label="Response"><span class="state good">Met</span></td><td data-label="Resolution"><span class="state good">Met</span></td><td data-label="Knowledge"><code>KB-NET-001</code></td></tr><tr data-ticket-id="SUP-103" data-search="sup-103 laptop reports critically low disk space endpoint support endpoint low disk space cannot save file backup not confirmed" data-priority="P3" data-status="waiting" data-queue="Endpoint Support" data-sla="breached within_target"><td data-label="Ticket"><div class="ticket-cell"><a href="#SUP-103">SUP-103</a><span>Laptop reports critically low disk space</span></div></td><td data-label="Priority"><strong class="priority p3">P3</strong></td><td data-label="Queue">Endpoint Support</td><td data-label="Response"><span class="state bad">Breached</span></td><td data-label="Resolution"><span class="state good">Within Target</span></td><td data-label="Knowledge"><code>KB-END-001</code></td></tr><tr data-ticket-id="SUP-104" data-search="sup-104 account locked after repeated password attempts identity &amp; access identity_access account locked password attempts cannot sign in" data-priority="P2" data-status="resolved" data-queue="Identity &amp; Access" data-sla="met met"><td data-label="Ticket"><div class="ticket-cell"><a href="#SUP-104">SUP-104</a><span>Account locked after repeated password attempts</span></div></td><td data-label="Priority"><strong class="priority p2">P2</strong></td><td data-label="Queue">Identity &amp; Access</td><td data-label="Response"><span class="state good">Met</span></td><td data-label="Resolution"><span class="state good">Met</span></td><td data-label="Knowledge"><code>KB-ID-001</code></td></tr><tr data-ticket-id="SUP-105" data-search="sup-105 finance group cannot edit a shared workspace workplace applications collaboration shared workspace access denied cannot edit" data-priority="P2" data-status="waiting" data-queue="Workplace Applications" data-sla="breached breached"><td data-label="Ticket"><div class="ticket-cell"><a href="#SUP-105">SUP-105</a><span>Finance group cannot edit a shared workspace</span></div></td><td data-label="Priority"><strong class="priority p2">P2</strong></td><td data-label="Queue">Workplace Applications</td><td data-label="Response"><span class="state bad">Breached</span></td><td data-label="Resolution"><span class="state bad">Breached</span></td><td data-label="Knowledge"><code>KB-COL-001</code></td></tr><tr data-ticket-id="SUP-106" data-search="sup-106 customer portal returns http 502 for all users application support application http 502 multiple networks portal unavailable" data-priority="P1" data-status="in_progress" data-queue="Application Support" data-sla="met within_target"><td data-label="Ticket"><div class="ticket-cell"><a href="#SUP-106">SUP-106</a><span>Customer portal returns HTTP 502 for all users</span></div></td><td data-label="Priority"><strong class="priority p1">P1</strong></td><td data-label="Queue">Application Support</td><td data-label="Response"><span class="state good">Met</span></td><td data-label="Resolution"><span class="state good">Within Target</span></td><td data-label="Knowledge"><code>KB-APP-001</code></td></tr><tr data-ticket-id="SUP-107" data-search="sup-107 external display not detected through a dock endpoint support endpoint dock charges laptop display not detected display works elsewhere" data-priority="P4" data-status="resolved" data-queue="Endpoint Support" data-sla="met met"><td data-label="Ticket"><div class="ticket-cell"><a href="#SUP-107">SUP-107</a><span>External display not detected through a dock</span></div></td><td data-label="Priority"><strong class="priority p4">P4</strong></td><td data-label="Queue">Endpoint Support</td><td data-label="Response"><span class="state good">Met</span></td><td data-label="Resolution"><span class="state good">Met</span></td><td data-label="Knowledge"><code>KB-END-002</code></td></tr><tr data-ticket-id="SUP-108" data-search="sup-108 unfamiliar successful sign-in notification security operations security unfamiliar sign-in successful login notice unknown device" data-priority="P2" data-status="in_progress" data-queue="Security Operations" data-sla="met within_target"><td data-label="Ticket"><div class="ticket-cell"><a href="#SUP-108">SUP-108</a><span>Unfamiliar successful sign-in notification</span></div></td><td data-label="Priority"><strong class="priority p2">P2</strong></td><td data-label="Queue">Security Operations</td><td data-label="Response"><span class="state good">Met</span></td><td data-label="Resolution"><span class="state good">Within Target</span></td><td data-label="Knowledge"><code>KB-SEC-001</code></td></tr></tbody>
       </table>
     </div>
+    <p class="empty-state" id="queue-empty" hidden>No tickets match these filters. Clear one or more filters to restore the queue.</p>
 
     <div class="section-heading">
       <h2>Decision record</h2>
       <p>Open a ticket to inspect the matrix decision, security override, routing rule, knowledge match, and chronological audit trail.</p>
     </div>
     <div class="ticket-list">
-            <details class="ticket-detail" id="SUP-101">
+            <details class="ticket-detail" id="SUP-101" data-ticket-detail="SUP-101">
               <summary>
                 <span><b>SUP-101</b> Suspicious sign-in page opened from a message</span>
                 <span class="summary-meta"><strong class="priority p1">P1</strong> Security Operations</span>
@@ -159,7 +210,7 @@
                 </section>
               </div>
             </details>
-            <details class="ticket-detail" id="SUP-102">
+            <details class="ticket-detail" id="SUP-102" data-ticket-detail="SUP-102">
               <summary>
                 <span><b>SUP-102</b> Design team loses access to office wireless</span>
                 <span class="summary-meta"><strong class="priority p2">P2</strong> Network Operations</span>
@@ -177,7 +228,7 @@
                 </section>
               </div>
             </details>
-            <details class="ticket-detail" id="SUP-103">
+            <details class="ticket-detail" id="SUP-103" data-ticket-detail="SUP-103">
               <summary>
                 <span><b>SUP-103</b> Laptop reports critically low disk space</span>
                 <span class="summary-meta"><strong class="priority p3">P3</strong> Endpoint Support</span>
@@ -195,7 +246,7 @@
                 </section>
               </div>
             </details>
-            <details class="ticket-detail" id="SUP-104">
+            <details class="ticket-detail" id="SUP-104" data-ticket-detail="SUP-104">
               <summary>
                 <span><b>SUP-104</b> Account locked after repeated password attempts</span>
                 <span class="summary-meta"><strong class="priority p2">P2</strong> Identity &amp; Access</span>
@@ -213,7 +264,7 @@
                 </section>
               </div>
             </details>
-            <details class="ticket-detail" id="SUP-105">
+            <details class="ticket-detail" id="SUP-105" data-ticket-detail="SUP-105">
               <summary>
                 <span><b>SUP-105</b> Finance group cannot edit a shared workspace</span>
                 <span class="summary-meta"><strong class="priority p2">P2</strong> Workplace Applications</span>
@@ -231,7 +282,7 @@
                 </section>
               </div>
             </details>
-            <details class="ticket-detail" id="SUP-106">
+            <details class="ticket-detail" id="SUP-106" data-ticket-detail="SUP-106">
               <summary>
                 <span><b>SUP-106</b> Customer portal returns HTTP 502 for all users</span>
                 <span class="summary-meta"><strong class="priority p1">P1</strong> Application Support</span>
@@ -249,7 +300,7 @@
                 </section>
               </div>
             </details>
-            <details class="ticket-detail" id="SUP-107">
+            <details class="ticket-detail" id="SUP-107" data-ticket-detail="SUP-107">
               <summary>
                 <span><b>SUP-107</b> External display not detected through a dock</span>
                 <span class="summary-meta"><strong class="priority p4">P4</strong> Endpoint Support</span>
@@ -267,7 +318,7 @@
                 </section>
               </div>
             </details>
-            <details class="ticket-detail" id="SUP-108">
+            <details class="ticket-detail" id="SUP-108" data-ticket-detail="SUP-108">
               <summary>
                 <span><b>SUP-108</b> Unfamiliar successful sign-in notification</span>
                 <span class="summary-meta"><strong class="priority p2">P2</strong> Security Operations</span>
@@ -292,38 +343,364 @@
         <p>Each session stops when evidence is missing or a safety boundary requires escalation. Recorded observations stay separate from instructions.</p>
       </div>
       
-            <article class="diagnostic-row">
-              <div><code>DS-001</code><h3>PB-SEC-PHISH</h3><p>SUP-101</p></div>
-              <span class="state bad">Escalated</span>
-              <p>The link was opened; escalate for endpoint and session review.</p>
-            </article>
-            <article class="diagnostic-row">
-              <div><code>DS-002</code><h3>PB-NET-WIFI</h3><p>SUP-102</p></div>
-              <span class="state warn">Needs Attention</span>
-              <p>Name resolution failed; preserve the resolver assignment and continue with direct-IP evidence.</p>
-            </article>
-            <article class="diagnostic-row">
-              <div><code>DS-003</code><h3>PB-END-DISK</h3><p>SUP-103</p></div>
-              <span class="state neutral">Incomplete</span>
+            <details class="diagnostic-row" id="DS-001">
+              <summary>
+                <div><code>DS-001</code><h3>Suspected phishing containment</h3><p>SUP-101 · 2026-08-19T08:19:00Z</p></div>
+                <span class="state bad">Escalated</span>
+                <p>The link was opened; escalate for endpoint and session review.</p>
+              </summary>
+              <ol class="check-list">
+            <li>
+              <div class="check-heading">
+                <div><code>reporter-verified</code><h4>Reporter identity</h4></div>
+                <span class="state good">Passed</span>
+              </div>
+              <p>Verify the reporter through an approved channel.</p>
+              <dl>
+                <div><dt>Observed</dt><dd>True</dd></div>
+                <div><dt>Expected</dt><dd>True</dd></div>
+                <div><dt>Failure action</dt><dd>Stop</dd></div>
+              </dl>
+              <small>Expected evidence recorded.</small>
+            </li>
+            <li>
+              <div class="check-heading">
+                <div><code>message-preserved</code><h4>Evidence preservation</h4></div>
+                <span class="state good">Passed</span>
+              </div>
+              <p>Preserve the suspicious message without forwarding or opening active content.</p>
+              <dl>
+                <div><dt>Observed</dt><dd>True</dd></div>
+                <div><dt>Expected</dt><dd>True</dd></div>
+                <div><dt>Failure action</dt><dd>Continue</dd></div>
+              </dl>
+              <small>Expected evidence recorded.</small>
+            </li>
+            <li>
+              <div class="check-heading">
+                <div><code>link-opened</code><h4>Link interaction</h4></div>
+                <span class="state bad">Failed</span>
+              </div>
+              <p>Record whether the reporter opened the link.</p>
+              <dl>
+                <div><dt>Observed</dt><dd>True</dd></div>
+                <div><dt>Expected</dt><dd>False</dd></div>
+                <div><dt>Failure action</dt><dd>Escalate</dd></div>
+              </dl>
+              <small>The link was opened; escalate for endpoint and session review.</small>
+            </li></ol>
+            </details>
+            <details class="diagnostic-row" id="DS-002">
+              <summary>
+                <div><code>DS-002</code><h3>Wireless DNS fault isolation</h3><p>SUP-102 · 2026-08-19T09:50:00Z</p></div>
+                <span class="state warn">Needs Attention</span>
+                <p>Name resolution failed; preserve the resolver assignment and continue with direct-IP evidence.</p>
+              </summary>
+              <ol class="check-list">
+            <li>
+              <div class="check-heading">
+                <div><code>link-state</code><h4>Wireless link</h4></div>
+                <span class="state good">Passed</span>
+              </div>
+              <p>Confirm that the client is associated with the intended wireless network.</p>
+              <dl>
+                <div><dt>Observed</dt><dd>True</dd></div>
+                <div><dt>Expected</dt><dd>True</dd></div>
+                <div><dt>Failure action</dt><dd>Stop</dd></div>
+              </dl>
+              <small>Expected evidence recorded.</small>
+            </li>
+            <li>
+              <div class="check-heading">
+                <div><code>address-state</code><h4>Address assignment</h4></div>
+                <span class="state good">Passed</span>
+              </div>
+              <p>Record whether the client has a valid managed address and gateway.</p>
+              <dl>
+                <div><dt>Observed</dt><dd>True</dd></div>
+                <div><dt>Expected</dt><dd>True</dd></div>
+                <div><dt>Failure action</dt><dd>Escalate</dd></div>
+              </dl>
+              <small>Expected evidence recorded.</small>
+            </li>
+            <li>
+              <div class="check-heading">
+                <div><code>gateway-state</code><h4>Gateway reachability</h4></div>
+                <span class="state good">Passed</span>
+              </div>
+              <p>Record gateway reachability without publishing the private address.</p>
+              <dl>
+                <div><dt>Observed</dt><dd>True</dd></div>
+                <div><dt>Expected</dt><dd>True</dd></div>
+                <div><dt>Failure action</dt><dd>Escalate</dd></div>
+              </dl>
+              <small>Expected evidence recorded.</small>
+            </li>
+            <li>
+              <div class="check-heading">
+                <div><code>dns-state</code><h4>Name resolution</h4></div>
+                <span class="state bad">Failed</span>
+              </div>
+              <p>Compare direct IP reachability with internal and public name resolution.</p>
+              <dl>
+                <div><dt>Observed</dt><dd>False</dd></div>
+                <div><dt>Expected</dt><dd>True</dd></div>
+                <div><dt>Failure action</dt><dd>Continue</dd></div>
+              </dl>
+              <small>Name resolution failed; preserve the resolver assignment and continue with direct-IP evidence.</small>
+            </li>
+            <li>
+              <div class="check-heading">
+                <div><code>direct-ip-state</code><h4>Direct IP reachability</h4></div>
+                <span class="state good">Passed</span>
+              </div>
+              <p>Record whether a known public IP is reachable.</p>
+              <dl>
+                <div><dt>Observed</dt><dd>True</dd></div>
+                <div><dt>Expected</dt><dd>True</dd></div>
+                <div><dt>Failure action</dt><dd>Escalate</dd></div>
+              </dl>
+              <small>Expected evidence recorded.</small>
+            </li></ol>
+            </details>
+            <details class="diagnostic-row" id="DS-003">
+              <summary>
+                <div><code>DS-003</code><h3>Recovery-safe disk pressure check</h3><p>SUP-103 · 2026-08-19T12:18:00Z</p></div>
+                <span class="state neutral">Incomplete</span>
+                <p>Confirm a current recoverable backup or an approved alternative before deleting user data.</p>
+              </summary>
+              <ol class="check-list">
+            <li>
+              <div class="check-heading">
+                <div><code>disk-health</code><h4>Disk health</h4></div>
+                <span class="state good">Passed</span>
+              </div>
+              <p>Record the device&#x27;s disk-health result before cleanup.</p>
+              <dl>
+                <div><dt>Observed</dt><dd>True</dd></div>
+                <div><dt>Expected</dt><dd>True</dd></div>
+                <div><dt>Failure action</dt><dd>Escalate</dd></div>
+              </dl>
+              <small>Expected evidence recorded.</small>
+            </li>
+            <li>
+              <div class="check-heading">
+                <div><code>backup-confirmed</code><h4>Backup state</h4></div>
+                <span class="state neutral">Not Recorded</span>
+              </div>
               <p>Confirm a current recoverable backup or an approved alternative before deleting user data.</p>
-            </article>
-            <article class="diagnostic-row">
-              <div><code>DS-004</code><h3>PB-ID-LOCKOUT</h3><p>SUP-104</p></div>
-              <span class="state good">Completed</span>
-              <p>All recorded checks matched the expected evidence.</p>
-            </article>
-            <article class="diagnostic-row">
-              <div><code>DS-005</code><h3>PB-APP-502</h3><p>SUP-106</p></div>
-              <span class="state bad">Escalated</span>
-              <p>The proxy is reachable but the upstream is unhealthy; escalate to the owning application team.</p>
-            </article>
-            <article class="diagnostic-row">
-              <div><code>DS-006</code><h3>PB-END-DOCK</h3><p>SUP-107</p></div>
-              <span class="state good">Completed</span>
-              <p>All recorded checks matched the expected evidence.</p>
-            </article>
+              <dl>
+                <div><dt>Observed</dt><dd>Not recorded</dd></div>
+                <div><dt>Expected</dt><dd>True</dd></div>
+                <div><dt>Failure action</dt><dd>Stop</dd></div>
+              </dl>
+              <small>Record this observation before continuing.</small>
+            </li></ol>
+            </details>
+            <details class="diagnostic-row" id="DS-004">
+              <summary>
+                <div><code>DS-004</code><h3>Verified account-lockout recovery</h3><p>SUP-104 · 2026-08-19T15:05:00Z</p></div>
+                <span class="state good">Completed</span>
+                <p>All recorded checks matched the expected evidence.</p>
+              </summary>
+              <ol class="check-list">
+            <li>
+              <div class="check-heading">
+                <div><code>identity-verified</code><h4>Requester identity</h4></div>
+                <span class="state good">Passed</span>
+              </div>
+              <p>Verify the requester through the approved identity process.</p>
+              <dl>
+                <div><dt>Observed</dt><dd>True</dd></div>
+                <div><dt>Expected</dt><dd>True</dd></div>
+                <div><dt>Failure action</dt><dd>Escalate</dd></div>
+              </dl>
+              <small>Expected evidence recorded.</small>
+            </li>
+            <li>
+              <div class="check-heading">
+                <div><code>compromise-screen</code><h4>Compromise indicators</h4></div>
+                <span class="state good">Passed</span>
+              </div>
+              <p>Check for unfamiliar sign-ins, prompts, or repeated lockouts.</p>
+              <dl>
+                <div><dt>Observed</dt><dd>False</dd></div>
+                <div><dt>Expected</dt><dd>False</dd></div>
+                <div><dt>Failure action</dt><dd>Escalate</dd></div>
+              </dl>
+              <small>Expected evidence recorded.</small>
+            </li>
+            <li>
+              <div class="check-heading">
+                <div><code>mfa-verified</code><h4>Restored sign-in</h4></div>
+                <span class="state good">Passed</span>
+              </div>
+              <p>Confirm sign-in and multifactor authentication without collecting a code.</p>
+              <dl>
+                <div><dt>Observed</dt><dd>True</dd></div>
+                <div><dt>Expected</dt><dd>True</dd></div>
+                <div><dt>Failure action</dt><dd>Escalate</dd></div>
+              </dl>
+              <small>Expected evidence recorded.</small>
+            </li></ol>
+            </details>
+            <details class="diagnostic-row" id="DS-005">
+              <summary>
+                <div><code>DS-005</code><h3>HTTP 502 boundary check</h3><p>SUP-106 · 2026-08-19T15:34:00Z</p></div>
+                <span class="state bad">Escalated</span>
+                <p>The proxy is reachable but the upstream is unhealthy; escalate to the owning application team.</p>
+              </summary>
+              <ol class="check-list">
+            <li>
+              <div class="check-heading">
+                <div><code>client-path</code><h4>Independent client path</h4></div>
+                <span class="state good">Passed</span>
+              </div>
+              <p>Confirm the response from one separate network and record its timestamp.</p>
+              <dl>
+                <div><dt>Observed</dt><dd>True</dd></div>
+                <div><dt>Expected</dt><dd>True</dd></div>
+                <div><dt>Failure action</dt><dd>Stop</dd></div>
+              </dl>
+              <small>Expected evidence recorded.</small>
+            </li>
+            <li>
+              <div class="check-heading">
+                <div><code>proxy-health</code><h4>Proxy reachability</h4></div>
+                <span class="state good">Passed</span>
+              </div>
+              <p>Record the proxy or edge health result.</p>
+              <dl>
+                <div><dt>Observed</dt><dd>True</dd></div>
+                <div><dt>Expected</dt><dd>True</dd></div>
+                <div><dt>Failure action</dt><dd>Escalate</dd></div>
+              </dl>
+              <small>Expected evidence recorded.</small>
+            </li>
+            <li>
+              <div class="check-heading">
+                <div><code>upstream-health</code><h4>Upstream health</h4></div>
+                <span class="state bad">Failed</span>
+              </div>
+              <p>Compare the upstream health result with the proxy result.</p>
+              <dl>
+                <div><dt>Observed</dt><dd>False</dd></div>
+                <div><dt>Expected</dt><dd>True</dd></div>
+                <div><dt>Failure action</dt><dd>Escalate</dd></div>
+              </dl>
+              <small>The proxy is reachable but the upstream is unhealthy; escalate to the owning application team.</small>
+            </li></ol>
+            </details>
+            <details class="diagnostic-row" id="DS-006">
+              <summary>
+                <div><code>DS-006</code><h3>Dock and display boundary check</h3><p>SUP-107 · 2026-08-18T19:30:00Z</p></div>
+                <span class="state good">Completed</span>
+                <p>All recorded checks matched the expected evidence.</p>
+              </summary>
+              <ol class="check-list">
+            <li>
+              <div class="check-heading">
+                <div><code>display-known-good</code><h4>Known-good display path</h4></div>
+                <span class="state good">Passed</span>
+              </div>
+              <p>Test the display and cable on a known-good workstation.</p>
+              <dl>
+                <div><dt>Observed</dt><dd>True</dd></div>
+                <div><dt>Expected</dt><dd>True</dd></div>
+                <div><dt>Failure action</dt><dd>Stop</dd></div>
+              </dl>
+              <small>Expected evidence recorded.</small>
+            </li>
+            <li>
+              <div class="check-heading">
+                <div><code>dock-supported</code><h4>Dock compatibility</h4></div>
+                <span class="state good">Passed</span>
+              </div>
+              <p>Confirm the dock is approved for the laptop model.</p>
+              <dl>
+                <div><dt>Observed</dt><dd>True</dd></div>
+                <div><dt>Expected</dt><dd>True</dd></div>
+                <div><dt>Failure action</dt><dd>Escalate</dd></div>
+              </dl>
+              <small>Expected evidence recorded.</small>
+            </li>
+            <li>
+              <div class="check-heading">
+                <div><code>firmware-approved</code><h4>Firmware change</h4></div>
+                <span class="state good">Passed</span>
+              </div>
+              <p>Record whether the available firmware update is approved.</p>
+              <dl>
+                <div><dt>Observed</dt><dd>True</dd></div>
+                <div><dt>Expected</dt><dd>True</dd></div>
+                <div><dt>Failure action</dt><dd>Stop</dd></div>
+              </dl>
+              <small>Expected evidence recorded.</small>
+            </li>
+            <li>
+              <div class="check-heading">
+                <div><code>post-change-verified</code><h4>Post-change verification</h4></div>
+                <span class="state good">Passed</span>
+              </div>
+              <p>Verify charging, display detection, and wake behavior after the update.</p>
+              <dl>
+                <div><dt>Observed</dt><dd>True</dd></div>
+                <div><dt>Expected</dt><dd>True</dd></div>
+                <div><dt>Failure action</dt><dd>Escalate</dd></div>
+              </dl>
+              <small>Expected evidence recorded.</small>
+            </li></ol>
+            </details>
     </section>
     <footer>Generated offline from synthetic tickets, policies, knowledge articles, playbooks, and observations. No customer or employer records are included.</footer>
   </main>
+  <script>
+    (() => {
+      const search = document.querySelector('#queue-search');
+      const priority = document.querySelector('#priority-filter');
+      const status = document.querySelector('#status-filter');
+      const queue = document.querySelector('#queue-filter');
+      const sla = document.querySelector('#sla-filter');
+      const clear = document.querySelector('#clear-filters');
+      const result = document.querySelector('#queue-result');
+      const empty = document.querySelector('#queue-empty');
+      const rows = [...document.querySelectorAll('tbody tr[data-ticket-id]')];
+      const details = new Map(
+        [...document.querySelectorAll('[data-ticket-detail]')].map((item) => [item.dataset.ticketDetail, item])
+      );
+
+      function applyFilters() {
+        const query = search.value.trim().toLowerCase();
+        let visible = 0;
+        for (const row of rows) {
+          const matches =
+            (!query || row.dataset.search.includes(query)) &&
+            (!priority.value || row.dataset.priority === priority.value) &&
+            (!status.value || row.dataset.status === status.value) &&
+            (!queue.value || row.dataset.queue === queue.value) &&
+            (!sla.value || row.dataset.sla.split(' ').includes(sla.value));
+          row.hidden = !matches;
+          const detail = details.get(row.dataset.ticketId);
+          if (detail) detail.hidden = !matches;
+          if (matches) visible += 1;
+        }
+        result.textContent = `${visible} ticket${visible === 1 ? '' : 's'} shown.`;
+        empty.hidden = visible !== 0;
+      }
+
+      for (const control of [search, priority, status, queue, sla]) {
+        control.addEventListener(control === search ? 'input' : 'change', applyFilters);
+      }
+      clear.addEventListener('click', () => {
+        search.value = '';
+        priority.value = '';
+        status.value = '';
+        queue.value = '';
+        sla.value = '';
+        applyFilters();
+        search.focus();
+      });
+    })();
+  </script>
 </body>
 </html>

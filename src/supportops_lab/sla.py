@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 from typing import Any, Dict, Optional
 
+from .lifecycle import events_as_of
 from .models import Policy, SlaResult, Ticket
 
 
@@ -12,8 +13,8 @@ def _iso(value: Optional[datetime]) -> Optional[str]:
     return value.isoformat().replace("+00:00", "Z")
 
 
-def _first_event(ticket: Ticket, kind: str) -> Optional[datetime]:
-    return next((event.at for event in ticket.events if event.kind == kind), None)
+def _first_event(ticket: Ticket, kind: str, as_of: datetime) -> Optional[datetime]:
+    return next((event.at for event in events_as_of(ticket, as_of) if event.kind == kind), None)
 
 
 def _target_result(
@@ -47,20 +48,23 @@ def _target_result(
 
 
 def evaluate_sla(ticket: Ticket, priority: str, policy: Policy, as_of: datetime) -> SlaResult:
+    if as_of.tzinfo is None:
+        raise ValueError("as_of must include a timezone")
+    if as_of < ticket.created_at:
+        raise ValueError("as_of cannot predate ticket creation")
     targets = policy.sla_hours[priority]
     return SlaResult(
         ticket_id=ticket.id,
         response=_target_result(
             ticket.created_at,
-            _first_event(ticket, "first_response"),
+            _first_event(ticket, "first_response", as_of),
             as_of,
             float(targets["response"]),
         ),
         resolution=_target_result(
             ticket.created_at,
-            _first_event(ticket, "resolved"),
+            _first_event(ticket, "resolved", as_of),
             as_of,
             float(targets["resolution"]),
         ),
     )
-

@@ -4,13 +4,17 @@ SupportOps Lab is an offline service-desk operations project built around synthe
 ticket intake into explainable priority, queue ownership, knowledge matches, SLA state, diagnostic
 evidence, and an audit-ready report.
 
+[Open the live operations report](https://jasanchez19.github.io/supportops-lab/) ·
+[Inspect the passing CI workflow](https://github.com/jasanchez19/supportops-lab/actions/workflows/ci.yml)
+
 The project does not connect to a ticketing platform or contain real support records. Its policies,
 cases, requester IDs, technician labels, observations, and timelines were written for this repository.
 
 ![SupportOps Lab queue and SLA overview](docs/images/support-report-desktop-overview.png)
 
 The report puts each operating decision beside the evidence behind it: priority, owning queue, SLA
-state, knowledge match, diagnostic boundary, and chronological ticket history.
+state, knowledge match, diagnostic boundary, and chronological ticket history. Search and filters let
+a reviewer isolate a priority, lifecycle state, queue, or SLA condition without installing the package.
 
 ## What the lab covers
 
@@ -109,6 +113,9 @@ Diagnostic playbooks are ordered checks with one of three failure actions:
 See [`docs/operating-model.md`](docs/operating-model.md) and
 [`docs/diagnostic-method.md`](docs/diagnostic-method.md) for the complete rules.
 
+Historical analysis is bounded by `--as-of`. Tickets, events, resolutions, and completed diagnostic
+sessions after that timestamp are excluded rather than leaking future state into the snapshot.
+
 ## Data contracts
 
 | File | Purpose |
@@ -117,10 +124,11 @@ See [`docs/operating-model.md`](docs/operating-model.md) and
 | `data/tickets.json` | Ticket intake, status, seeded expectation, and chronological audit events |
 | `data/knowledge_base.json` | Match terms, technician steps, and escalation triggers |
 | `data/playbooks.json` | Ordered diagnostic checks and safety boundaries |
-| `data/diagnostic_sessions.json` | Recorded observations linked to tickets and playbooks |
+| `data/diagnostic_sessions.json` | Timestamped observations linked to tickets and playbooks |
 
-Validation rejects duplicate IDs, missing fields, broken references, invalid states, incomplete
-priority or SLA policies, non-chronological events, and events that predate ticket creation.
+Validation rejects duplicate IDs, missing fields, broken references, invalid lifecycle states,
+unknown event kinds, incomplete priority or SLA policies, non-chronological events, mismatched
+ticket/playbook categories, and diagnostic or ticket events outside their valid time boundaries.
 
 ## Repository map
 
@@ -141,12 +149,14 @@ uv run pytest
 uv run supportops validate --data-dir data
 uv run supportops analyze --data-dir data --output-dir reports
 uv run python scripts/audit_public.py
+uv run python scripts/check_visual_manifest.py
 uv build
 gitleaks detect --source . --no-banner --redact
 ```
 
-GitHub Actions runs lint, tests, validation, report generation, the public-scope audit, and package
-builds on Python 3.9 and 3.12 with read-only repository permissions.
+GitHub Actions runs lint, tests, validation, deterministic report regeneration, visual-manifest
+verification, the public-scope audit, and package builds on Python 3.9 and 3.12. A live report deploys
+to GitHub Pages only after both test jobs pass.
 
 ## What this demonstrates
 

@@ -31,13 +31,14 @@ flowchart TB
    referential integrity, and policy completeness.
 2. `triage.py` applies the impact-and-urgency matrix, security overrides, category routing, and visible
    knowledge-term matching.
-3. `sla.py` measures response and resolution targets at an explicit timestamp.
-4. `diagnostics.py` compares observations with ordered checks and respects continue, stop, and escalate
+3. `lifecycle.py` defines accepted event kinds and derives status from events visible at a snapshot.
+4. `sla.py` measures response and resolution targets at an explicit timestamp.
+5. `diagnostics.py` compares observations with ordered checks and respects continue, stop, and escalate
    boundaries.
-5. `analysis.py` joins those results with the original audit timeline and calculates the operating
+6. `analysis.py` joins those results with the original audit timeline and calculates the operating
    summary.
-6. `reporting.py` renders one analysis object as JSON, Markdown, and self-contained HTML.
-7. `cli.py` exposes validation, report generation, and one-session diagnostic inspection.
+7. `reporting.py` renders one analysis object as JSON, Markdown, and self-contained HTML.
+8. `cli.py` exposes validation, report generation, and one-session diagnostic inspection.
 
 The public Python seam is `load_workspace()` followed by `analyze_workspace()`. Callers receive a
 JSON-ready dictionary, so another interface can replace the CLI without changing triage or diagnostic
@@ -53,4 +54,3 @@ rules.
 
 These constraints make the repository easy to audit. They are not a blueprint for production ticket
 storage or identity administration.
-

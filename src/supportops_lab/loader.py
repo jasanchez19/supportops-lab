@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable, List, Mapping, Sequence, Tuple
 
+from .lifecycle import EVENT_KINDS
 from .models import (
     DiagnosticCheck,
     DiagnosticSession,
@@ -140,6 +141,8 @@ def _load_tickets(raw: Sequence[Mapping[str, Any]]) -> Tuple[Ticket, ...]:
         events = []
         for event in item["events"]:
             _required(event, ["at", "kind", "actor", "note"], f"{context} event")
+            if event["kind"] not in EVENT_KINDS:
+                raise ValueError(f"{context} has invalid event kind: {event['kind']}")
             events.append(
                 TicketEvent(
                     at=_parse_time(event["at"], f"{context} event time"),
@@ -154,6 +157,16 @@ def _load_tickets(raw: Sequence[Mapping[str, Any]]) -> Tuple[Ticket, ...]:
         created_at = _parse_time(item["created_at"], f"{context}.created_at")
         if any(event.at < created_at for event in events):
             raise ValueError(f"{context} has an event before ticket creation")
+        resolution_events = [event for event in events if event.kind == "resolved"]
+        response_events = [event for event in events if event.kind == "first_response"]
+        if len(response_events) > 1:
+            raise ValueError(f"{context} may include only one first_response event")
+        if len(resolution_events) > 1:
+            raise ValueError(f"{context} may include only one resolved event")
+        if item["status"] == "resolved" and len(resolution_events) != 1:
+            raise ValueError(f"{context} resolved status requires one resolved event")
+        if item["status"] != "resolved" and resolution_events:
+            raise ValueError(f"{context} resolved event requires resolved status")
 
         tickets.append(
             Ticket(
@@ -242,15 +255,20 @@ def _load_sessions(raw: Sequence[Mapping[str, Any]]) -> Tuple[DiagnosticSession,
     for item in raw:
         _required(
             item,
-            ["id", "ticket_id", "playbook_id", "started_at", "observations"],
+            ["id", "ticket_id", "playbook_id", "started_at", "recorded_at", "observations"],
             f"diagnostic session {item.get('id', '<unknown>')}",
         )
+        started_at = _parse_time(item["started_at"], f"session {item['id']}.started_at")
+        recorded_at = _parse_time(item["recorded_at"], f"session {item['id']}.recorded_at")
+        if recorded_at < started_at:
+            raise ValueError(f"Session {item['id']} is recorded before it starts")
         sessions.append(
             DiagnosticSession(
                 id=item["id"],
                 ticket_id=item["ticket_id"],
                 playbook_id=item["playbook_id"],
-                started_at=_parse_time(item["started_at"], f"session {item['id']}.started_at"),
+                started_at=started_at,
+                recorded_at=recorded_at,
                 observations=item["observations"],
             )
         )
@@ -268,7 +286,9 @@ def load_workspace(data_dir: Path) -> Workspace:
     sessions = _load_sessions(_read_json(data_dir / "diagnostic_sessions.json"))
 
     ticket_ids = {ticket.id for ticket in tickets}
+    ticket_index = {ticket.id: ticket for ticket in tickets}
     playbook_ids = {playbook.id for playbook in playbooks}
+    playbook_index = {playbook.id: playbook for playbook in playbooks}
     queue_categories = {rule.category for rule in policy.queue_rules}
     article_categories = {article.category for article in articles}
     playbook_categories = {playbook.category for playbook in playbooks}
@@ -283,6 +303,14 @@ def load_workspace(data_dir: Path) -> Workspace:
             raise ValueError(f"Session {session.id} references unknown ticket {session.ticket_id}")
         if session.playbook_id not in playbook_ids:
             raise ValueError(f"Session {session.id} references unknown playbook {session.playbook_id}")
+        ticket = ticket_index[session.ticket_id]
+        playbook = playbook_index[session.playbook_id]
+        if session.started_at < ticket.created_at:
+            raise ValueError(f"Session {session.id} starts before ticket creation")
+        if session.recorded_at > policy.reporting_as_of:
+            raise ValueError(f"Session {session.id} is recorded after the reporting snapshot")
+        if playbook.category != ticket.category:
+            raise ValueError(f"Session {session.id} playbook category does not match ticket")
     if not article_categories.issubset(queue_categories):
         raise ValueError("Every knowledge article category must have a queue rule")
     if not playbook_categories.issubset(queue_categories):

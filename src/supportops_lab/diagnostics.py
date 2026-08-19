@@ -26,6 +26,7 @@ def run_diagnostic_session(session: DiagnosticSession, playbook: Playbook) -> Di
                     "evidence_key": check.evidence_key,
                     "observed": None,
                     "expected": check.expected,
+                    "failure_action": check.on_fail,
                     "note": "Record this observation before continuing.",
                 }
             )
@@ -42,6 +43,7 @@ def run_diagnostic_session(session: DiagnosticSession, playbook: Playbook) -> Di
                 "evidence_key": check.evidence_key,
                 "observed": observed,
                 "expected": check.expected,
+                "failure_action": check.on_fail,
                 "note": "Expected evidence recorded." if passed else check.failure_note,
             }
         )
@@ -74,4 +76,3 @@ def run_diagnostic_session(session: DiagnosticSession, playbook: Playbook) -> Di
         checks=tuple(checks),
         next_action=next_action,
     )
-

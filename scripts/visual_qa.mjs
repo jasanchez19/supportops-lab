@@ -3,6 +3,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
+import crypto from "node:crypto";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 
@@ -20,6 +21,10 @@ const viewports = [
 
 const results = [];
 let browser;
+
+async function sha256(filePath) {
+  return crypto.createHash("sha256").update(await fs.readFile(filePath)).digest("hex");
+}
 
 try {
   await fs.mkdir(outputDir, { recursive: true });
@@ -75,6 +80,31 @@ try {
       const keyboardOpened = await ticket.evaluate((element) => element.open);
       if (!keyboardOpened) throw new Error("Ticket detail did not open from the keyboard.");
 
+      await page.locator("#priority-filter").selectOption("P1");
+      const filteredRows = await page.locator('tbody tr[data-ticket-id]:visible').count();
+      const filteredDetails = await page.locator('[data-ticket-detail]:visible').count();
+      const filterResult = await page.locator("#queue-result").textContent();
+      if (filteredRows !== 2 || filteredDetails !== 2 || filterResult?.trim() !== "2 tickets shown.") {
+        throw new Error("Priority filtering did not keep the queue and decision record synchronized.");
+      }
+      await page.locator("#clear-filters").click();
+      await page.locator("#queue-search").fill("no matching synthetic ticket");
+      if (!(await page.locator("#queue-empty").isVisible())) {
+        throw new Error("Empty filter state did not become visible.");
+      }
+      await page.locator("#clear-filters").click();
+
+      const diagnostic = page.locator("#DS-001");
+      const diagnosticSummary = diagnostic.locator("summary");
+      await diagnosticSummary.focus();
+      await page.keyboard.press("Enter");
+      const diagnosticOpened = await diagnostic.evaluate((element) => element.open);
+      const diagnosticChecks = await diagnostic.locator(".check-list > li").count();
+      if (!diagnosticOpened || diagnosticChecks !== 3) {
+        throw new Error("Diagnostic evidence did not open with the expected checks.");
+      }
+      await page.evaluate(() => document.activeElement?.blur());
+
       const screenshotPath = path.join(outputDir, `support-report-${viewport.name}.png`);
       await page.screenshot({ path: screenshotPath, fullPage: true, timeout: 10000 });
       if (viewport.name === "desktop") {
@@ -90,6 +120,9 @@ try {
         consoleErrors,
         pageErrors,
         keyboardOpened,
+        filtersPassed: true,
+        diagnosticOpened,
+        diagnosticChecks,
         ...geometry,
       });
     } finally {
@@ -107,7 +140,25 @@ try {
       result.tickets !== 8 ||
       result.tableRows !== 8 ||
       result.diagnostics !== 6 ||
-      !result.keyboardOpened,
+      !result.keyboardOpened ||
+      !result.filtersPassed ||
+      !result.diagnosticOpened,
+  );
+  const imageNames = (await fs.readdir(outputDir))
+    .filter((name) => name.startsWith("support") && name.endsWith(".png"))
+    .sort();
+  const images = {};
+  for (const name of imageNames) images[`docs/images/${name}`] = await sha256(path.join(outputDir, name));
+  const manifest = {
+    schemaVersion: 1,
+    report: "reports/support-report.html",
+    reportSha256: await sha256(reportPath),
+    images,
+  };
+  await fs.writeFile(
+    path.join(outputDir, "visual-manifest.json"),
+    `${JSON.stringify(manifest, null, 2)}\n`,
+    "utf8",
   );
   console.log(JSON.stringify({ ok: !failed, results }, null, 2));
   if (failed) process.exitCode = 1;

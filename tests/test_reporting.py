@@ -8,10 +8,17 @@ def test_html_is_responsive_and_semantic(workspace):
     rendered = render_html(analyze_workspace(workspace))
 
     assert '<meta name="viewport"' in rendered
+    assert '<meta name="description"' in rendered
     assert "@media (max-width: 760px)" in rendered
     assert "prefers-reduced-motion" in rendered
-    assert "<table>" in rendered
+    assert '<caption class="sr-only">' in rendered
+    assert '<th scope="col">' in rendered
+    assert 'id="queue-search"' in rendered
+    assert 'id="priority-filter"' in rendered
+    assert 'id="sla-filter"' in rendered
     assert '<details class="ticket-detail"' in rendered
+    assert '<details class="diagnostic-row"' in rendered
+    assert "Failure action" in rendered
     assert "Synthetic operations snapshot" in rendered
 
 
@@ -40,4 +47,3 @@ def test_write_reports_creates_all_formats(workspace, tmp_path):
     assert (tmp_path / "support-report.md").exists()
     loaded = json.loads((tmp_path / "support-report.json").read_text())
     assert loaded["summary"] == report["summary"]
-

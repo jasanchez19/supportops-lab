@@ -14,7 +14,6 @@ systems, reset an identity, delete files, or bypass an organization's approval p
 Before publishing a change, run:
 
 ```bash
-python scripts/audit_public.py
+uv run python scripts/audit_public.py
 gitleaks detect --source . --no-banner --redact
 ```
-
